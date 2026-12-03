@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlowTrack</title>
+<style>
+:root {
+  --bg: #fbf7f5;
+  --surface: #ffffff;
+  --card-bg: #f8f4f2;
+  --text: #2d2d2d;
+  --text-muted: #888;
+  --text-light: #999;
+  --border: #e5e0dd;
+  --accent: #d4a8a0;
+  --accent-deep: #c4958c;
+  --shadow: rgba(0,0,0,0.06);
+  --pill-bg: #f0ebe8;
+  --pill-text: #666;
+  --input-bg: #faf8f7;
+  --divider: #f0ebe8;
+  --sidebar-bg: #ffffff;
+  --body-bg: linear-gradient(135deg, #fbf7f5 0%, #f5ece8 100%);
+  --sagebg: #eaf1eb;
+
+  --learn-sage: #6b8e78;
+  --learn-sage-light: #e5efe8;
+  --learn-cream: #fdfbf7;
+  --learn-terra: #c97b63;
+  --learn-lavender: #9d8dba;
+}
+
+body[data-theme="dark"] {
+  --bg: #1a1614;
+  --surface: #24201e;
+  --card-bg: #2d2825;
+  --text: #f0ebe8;
+  --text-muted: #b0a8a2;
+  --text-light: #8a8078;
+  --border: #3d3835;
+  --accent: #c4958c;
+  --accent-deep: #d4a8a0;
+  --shadow: rgba(0,0,0,0.3);
+  --pill-bg: #3d3835;
+  --pill-text: #b0a8a2;
+  --input-bg: #2d2825;
+  --divider: #3d3835;
+  --sidebar-bg: #24201e;
+  --body-bg: linear-gradient(135deg, #1a1614 0%, #221d1b 100%);
+  --sagebg: #2a3830;
+
+  --learn-sage: #8fa896;
+  --learn-sage-light: #2a3830;
+  --learn-cream: #2d2825;
+  --learn-terra: #e8a08f;
+  --learn-lavender: #bba8d4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--body-bg); background-attachment: fixed; color: var(--text);
+  min-height: 100vh; transition: background 0.3s, color 0.3s; -webkit-font-smoothing: antialiased;
+}
+#root { width: 100%; min-height: 100vh; padding: 16px; }
+.app-root { display: grid; gap: 16px; max-width: 1180px; margin: 0 auto; width: 100%; }
+.main-column { background: var(--surface); border-radius: 24px; box-shadow: 0 4px 20px var(--shadow); padding: 20px 18px 30px; min-width: 0; transition: background 0.3s; }
+.sidebar { display: none; }
+
+.mobile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.mobile-header h1 { font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.mobile-header .mobile-user { background: var(--pill-bg); padding: 4px 14px; border-radius: 20px; font-size: 12px; color: var(--pill-text); cursor: pointer; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 4px; scrollbar-width: none; }
+.mobile-nav::-webkit-scrollbar { display: none; }
+.mobile-nav button { padding: 8px 16px; border: none; background: transparent; font-size: 14px; font-weight: 500; color: var(--text-light); cursor: pointer; border-radius: 20px; white-space: nowrap; transition: all 0.15s; font-family: inherit; }
+.mobile-nav button.active { background: #f5e0d8; color: #4a3a3a; font-weight: 600; }
+body[data-theme="dark"] .mobile-nav button.active { background: #4a3a3a; color: #f5e0d8; }
+
+@media (min-width: 900px) {
+  #root { padding: 32px 24px; }
+  .app-root { grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
+  .main-column { padding: 32px 36px 40px; min-height: calc(100vh - 64px); }
+  .mobile-header, .mobile-nav { display: none; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 24px; background: var(--sidebar-bg); border-radius: 24px; box-shadow: 0 4px 20px var(--shadow); padding: 26px 20px; position: sticky; top: 32px; transition: background 0.3s; }
+  .sidebar-logo h1 { font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+  .sidebar-nav button { padding: 12px 16px; border: none; background: transparent; text-align: left; font-size: 14px; font-weight: 500; color: var(--text-light); cursor: pointer; border-radius: 12px; transition: all 0.15s; font-family: inherit; }
+  .sidebar-nav button:hover { background: var(--card-bg); color: var(--text); }
+  .sidebar-nav button.active { background: #f5e0d8; color: #4a3a3a; font-weight: 600; }
+  body[data-theme="dark"] .sidebar-nav button.active { background: #4a3a3a; color: #f5e0d8; }
+
+  .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-footer .user-name { font-size: 12px; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
+  .sidebar-footer .logout-btn { padding: 10px 14px; border: 1.5px solid var(--border); background: transparent; color: var(--text); border-radius: 12px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .sidebar-footer .logout-btn:hover { background: var(--card-bg); }
+}
+
+@media (min-width: 1200px) {
+  .app-root { max-width: 1280px; grid-template-columns: 260px 1fr; gap: 36px; }
+  .main-column { padding: 40px 48px 48px; }
+}
+
+h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.sub { color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+.card { background: var(--card-bg); border-radius: 14px; padding: 16px; margin-bottom: 12px; border-left: 4px solid var(--accent); }
+.card .value { font-size: 18px; font-weight: 600; margin: 4px 0; }
+.btn { padding: 10px 20px; border: none; border-radius: 24px; background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 14px; font-family: inherit; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+.btn-block { width: 100%; }
+.input-group { margin-bottom: 14px; }
+.input-group label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+.input-group input, .input-group select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text); font-family: inherit; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.radio-group label { display: flex; align-items: center; gap: 4px; font-size: 14px; background: var(--card-bg); padding: 6px 14px; border-radius: 20px; cursor: pointer; border: 1.5px solid transparent; }
+.radio-group label.selected { background: #f5e0d8; border-color: var(--accent); }
+body[data-theme="dark"] .radio-group label.selected { background: #4a3a3a; color: #f5e0d8; }
+
+.calendar-nav { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
+.calendar-nav button { background: none; border: none; font-size: 22px; cursor: pointer; padding: 0 12px; color: var(--text); }
+.calendar-nav .month-label { font-weight: 600; font-size: 16px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-grid .day-label { font-size: 11px; font-weight: 600; color: var(--text-light); text-align: center; padding: 4px 0; }
+.calendar-grid .day-cell { aspect-ratio: 1/1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; background: var(--card-bg); cursor: pointer; color: var(--text); border: 1.5px solid transparent; }
+.calendar-grid .day-cell.other { color: var(--text-light); background: transparent; cursor: default; }
+.calendar-grid .day-cell.actual-start { background: #b73b3b; color: white; font-weight: 700; }
+.calendar-grid .day-cell.actual { background: #f5a0a0; color: #5a1a1a; font-weight: 500; }
+.calendar-grid .day-cell.predicted-start { background: #f5c4c4; color: #8a2a2a; font-weight: 700; border: 2px dashed #b73b3b; }
+.calendar-grid .day-cell.predicted { background: #fce0e0; color: #8a2a2a; border: 1.5px dashed #e09595; }
+.calendar-grid .day-cell.follicular { background: #d9f0d9; color: #2e6e2e; }
+.calendar-grid .day-cell.ovulation { background: #7ec8c8; color: #144a4a; font-weight: 600; }
+.calendar-grid .day-cell.luteal { background: #ecdcf0; color: #5a3a6a; }
+.calendar-grid .day-cell.today { box-shadow: 0 0 0 3px var(--accent); }
+
+@media (min-width: 900px) {
+  .calendar-grid { max-width: 520px; margin: 0 auto; }
+  .calendar-nav { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .legend { max-width: 520px; margin-left: auto; margin-right: auto; }
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-size: 11px; color: var(--text-muted); margin-top: 12px; }
+.legend span { display: flex; align-items: center; gap: 4px; }
+.legend .swatch { width: 14px; height: 14px; border-radius: 4px; }
+.legend .swatch.actual { background: #f5a0a0; }
+.legend .swatch.actual-start { background: #b73b3b; }
+.legend .swatch.predicted { background: #fce0e0; border: 1.5px dashed #b73b3b; }
+.legend .swatch.follicular { background: #d9f0d9; }
+.legend .swatch.ovulation { background: #7ec8c8; }
+.legend .swatch.luteal { background: #ecdcf0; }
+
+.phase-panel { border-radius: 16px; padding: 18px; margin-top: 16px; border: 1.5px solid transparent; line-height: 1.55; }
+.phase-panel.menstrual { background: #fdeaea; border-color: #f5a0a0; }
+.phase-panel.follicular { background: #eaf7ea; border-color: #b9e0b9; }
+.phase-panel.ovulation { background: #e6f5f5; border-color: #7ec8c8; }
+.phase-panel.luteal { background: #f4ecf8; border-color: #d4bce0; }
+.phase-panel.unknown { background: var(--card-bg); border-color: var(--border); }
+body[data-theme="dark"] .phase-panel.menstrual { background: #3a2222; border-color: #6a3232; }
+body[data-theme="dark"] .phase-panel.follicular { background: #223a22; border-color: #326a32; }
+body[data-theme="dark"] .phase-panel.ovulation { background: #1f3535; border-color: #2e5f5f; }
+body[data-theme="dark"] .phase-panel.luteal { background: #2e223a; border-color: #4e3266; }
+.phase-panel .pp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.phase-panel .pp-phase { font-size: 17px; font-weight: 700; }
+.phase-panel.menstrual .pp-phase { color: #7a2626; }
+.phase-panel.follicular .pp-phase { color: #2e6e2e; }
+.phase-panel.ovulation .pp-phase { color: #144a4a; }
+.phase-panel.luteal .pp-phase { color: #5a3a6a; }
+body[data-theme="dark"] .phase-panel.menstrual .pp-phase { color: #f5a0a0; }
+body[data-theme="dark"] .phase-panel.follicular .pp-phase { color: #b9e0b9; }
+body[data-theme="dark"] .phase-panel.ovulation .pp-phase { color: #7ec8c8; }
+body[data-theme="dark"] .phase-panel.luteal .pp-phase { color: #d4bce0; }
+.phase-panel .pp-day { font-size: 12px; background: rgba(255,255,255,0.7); padding: 3px 10px; border-radius: 20px; color: #666; font-weight: 500; }
+body[data-theme="dark"] .phase-panel .pp-day { background: rgba(0,0,0,0.3); color: #ddd; }
+.phase-panel .pp-section { margin-top: 12px; font-size: 13px; }
+.phase-panel .pp-section-title { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 6px; }
+.phase-panel ul { list-style: none; padding: 0; margin: 0; }
+.phase-panel li { padding: 5px 0 5px 20px; position: relative; color: var(--text); font-size: 13px; }
+.phase-panel li::before { content: '•'; position: absolute; left: 6px; color: var(--text-light); font-weight: bold; }
+.phase-panel .pp-body { font-size: 13px; color: var(--text); margin-top: 8px; }
+
+.login-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.login-tabs button { flex: 1; padding: 10px; border: none; background: var(--card-bg); border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; font-family: inherit; }
+.login-tabs button.active { background: #f5e0d8; color: #4a3a3a; font-weight: 600; }
+body[data-theme="dark"] .login-tabs button.active { background: #4a3a3a; color: #f5e0d8; }
+.auth-header { text-align: center; margin: 20px 0 24px; }
+.auth-header h1 { font-size: 28px; font-weight: 600; }
+.auth-header p { color: var(--text-light); font-size: 14px; margin-top: 6px; }
+.error-box { background: #fff0f0; color: #a00; padding: 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; border: 1px solid #ffcdd2; font-family: monospace; word-break: break-all; }
+
+@media (min-width: 900px) {
+  .auth-shell { max-width: 460px; margin: 40px auto; background: var(--surface); border-radius: 24px; box-shadow: 0 4px 20px var(--shadow); padding: 32px 32px 40px; }
+}
+
+.emotion-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.emotion-picker button { padding: 10px 18px; border-radius: 24px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.emotion-picker button:hover { background: var(--card-bg); }
+.emotion-picker button.selected { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+.emotion-history { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+.emotion-history .e-day { aspect-ratio: 1/1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: var(--card-bg); position: relative; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+.emotion-history .e-day:hover { border-color: var(--accent); }
+.emotion-history .e-day.has-emotion { background: #f5e0d8; }
+body[data-theme="dark"] .emotion-history .e-day.has-emotion { background: #4a3a3a; }
+.emotion-history .e-day.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(212, 168, 160, 0.3); }
+.emotion-history .e-day .e-num { position: absolute; top: 2px; right: 4px; font-size: 9px; color: var(--text-light); font-weight: 600; }
+.emotion-history .e-day.today { box-shadow: 0 0 0 2px var(--accent); }
+
+@media (min-width: 900px) {
+  .emotion-picker, .emotion-history { max-width: 520px; margin-left: auto; margin-right: auto; }
+}
+
+.period-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--card-bg); border-radius: 10px; margin-bottom: 6px; font-size: 14px; }
+.period-row button { background: none; border: none; color: #cc8888; cursor: pointer; font-size: 16px; }
+
+.editing-banner { background: #fff3cd; border: 1px solid #ffd966; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #7a5a00; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+body[data-theme="dark"] .editing-banner { background: #3d3418; border-color: #6a5a2a; color: #e0c878; }
+.editing-banner button { background: none; border: none; color: #7a5a00; cursor: pointer; font-size: 13px; font-weight: 600; text-decoration: underline; font-family: inherit; }
+body[data-theme="dark"] .editing-banner button { color: #e0c878; }
+
+.mood-insights { background: var(--card-bg); border-radius: 14px; padding: 16px; margin-top: 16px; border-left: 4px solid var(--accent); }
+.pattern-header { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+.pattern-sentence { font-size: 14px; color: var(--text); line-height: 1.55; padding: 12px 14px; background: var(--surface); border-radius: 10px; margin-bottom: 16px; }
+
+.emotion-chart { display: flex; flex-direction: column; gap: 12px; }
+.emotion-bar-row { display: grid; grid-template-columns: 120px 1fr 40px; align-items: center; gap: 10px; }
+.emotion-bar-label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emotion-bar-track { background: var(--surface); border-radius: 10px; height: 22px; overflow: hidden; position: relative; }
+.emotion-bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; min-width: 6px; }
+.emotion-bar-count { font-size: 13px; font-weight: 700; color: var(--text); text-align: right; }
+.emotion-bar-fill.bar-happy { background: linear-gradient(90deg, #f5d76e, #e0c040); }
+.emotion-bar-fill.bar-calm { background: linear-gradient(90deg, #9ad89a, #6eb86e); }
+.emotion-bar-fill.bar-moody { background: linear-gradient(90deg, #9aaac8, #6a7ba0); }
+.emotion-bar-fill.bar-irritated { background: linear-gradient(90deg, #f0a878, #d97a4a); }
+.emotion-bar-fill.bar-anxious { background: linear-gradient(90deg, #c8a8e8, #9a7ac8); }
+.emotion-bar-fill.bar-depressed { background: linear-gradient(90deg, #8aa8e8, #5a7ac8); }
+.emotion-bar-fill.bar-tired { background: linear-gradient(90deg, #b8b8b8, #888888); }
+.emotion-bar-fill.bar-overwhelmed { background: linear-gradient(90deg, #e88ca8, #c84a3a); }
+.emotion-bar-fill.bar-lonely { background: linear-gradient(90deg, #b8c8e8, #7088b0); }
+.emotion-bar-fill.bar-fine { background: linear-gradient(90deg, #d4d4d4, #a0a0a0); }
+.emotion-bar-fill.bar-unknown { background: linear-gradient(90deg, #b0b0b0, #808080); }
+
+body[data-theme="dark"] .emotion-bar-fill.bar-happy { background: linear-gradient(90deg, #e0c878, #b89f3a); }
+body[data-theme="dark"] .emotion-bar-fill.bar-calm { background: linear-gradient(90deg, #b9e0b9, #6eaa6e); }
+body[data-theme="dark"] .emotion-bar-fill.bar-moody { background: linear-gradient(90deg, #b8c8e0, #7088b0); }
+body[data-theme="dark"] .emotion-bar-fill.bar-irritated { background: linear-gradient(90deg, #e8c8a8, #c08858); }
+body[data-theme="dark"] .emotion-bar-fill.bar-anxious { background: linear-gradient(90deg, #d4bce0, #a088c8); }
+body[data-theme="dark"] .emotion-bar-fill.bar-depressed { background: linear-gradient(90deg, #b8c8e8, #7088c8); }
+body[data-theme="dark"] .emotion-bar-fill.bar-tired { background: linear-gradient(90deg, #cccccc, #909090); }
+body[data-theme="dark"] .emotion-bar-fill.bar-overwhelmed { background: linear-gradient(90deg, #e8b8c8, #c47878); }
+body[data-theme="dark"] .emotion-bar-fill.bar-lonely { background: linear-gradient(90deg, #c8d8e8, #8098b8); }
+body[data-theme="dark"] .emotion-bar-fill.bar-fine { background: linear-gradient(90deg, #e0e0e0, #a0a0a0); }
+body[data-theme="dark"] .emotion-bar-fill.bar-unknown { background: linear-gradient(90deg, #cccccc, #888888); }
+@media (min-width: 900px) { .emotion-chart { max-width: 520px; margin-left: auto; margin-right: auto; } }
+
+.dash-banner { border-radius: 18px; padding: 18px; margin-bottom: 16px; border: 1.5px solid transparent; background: var(--card-bg); }
+.dash-banner.menstrual { background: #fdeaea; border-color: #f5a0a0; }
+.dash-banner.follicular { background: #eaf7ea; border-color: #b9e0b9; }
+.dash-banner.ovulation { background: #e6f5f5; border-color: #7ec8c8; }
+.dash-banner.luteal { background: #f4ecf8; border-color: #d4bce0; }
+body[data-theme="dark"] .dash-banner.menstrual { background: #3a2222; border-color: #6a3232; }
+body[data-theme="dark"] .dash-banner.follicular { background: #223a22; border-color: #326a32; }
+body[data-theme="dark"] .dash-banner.ovulation { background: #1f3535; border-color: #2e5f5f; }
+body[data-theme="dark"] .dash-banner.luteal { background: #2e223a; border-color: #4e3266; }
+.dash-banner-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dash-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+.dash-phase { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.25; }
+.dash-banner.menstrual .dash-phase { color: #7a2626; }
+.dash-banner.follicular .dash-phase { color: #2e6e2e; }
+.dash-banner.ovulation .dash-phase { color: #144a4a; }
+.dash-banner.luteal .dash-phase { color: #5a3a6a; }
+body[data-theme="dark"] .dash-banner.menstrual .dash-phase { color: #f5a0a0; }
+body[data-theme="dark"] .dash-banner.follicular .dash-phase { color: #b9e0b9; }
+body[data-theme="dark"] .dash-banner.ovulation .dash-phase { color: #7ec8c8; }
+body[data-theme="dark"] .dash-banner.luteal .dash-phase { color: #d4bce0; }
+.dash-day { text-align: right; flex-shrink: 0; }
+.dash-day-num { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1; }
+.dash-day-total { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.dash-banner.menstrual .dash-day-num { color: #7a2626; }
+.dash-banner.follicular .dash-day-num { color: #2e6e2e; }
+.dash-banner.ovulation .dash-day-num { color: #144a4a; }
+.dash-banner.luteal .dash-day-num { color: #5a3a6a; }
+body[data-theme="dark"] .dash-banner.menstrual .dash-day-num { color: #f5a0a0; }
+body[data-theme="dark"] .dash-banner.follicular .dash-day-num { color: #b9e0b9; }
+body[data-theme="dark"] .dash-banner.ovulation .dash-day-num { color: #7ec8c8; }
+body[data-theme="dark"] .dash-banner.luteal .dash-day-num { color: #d4bce0; }
+
+.dash-progress { display: flex; justify-content: space-between; margin-top: 18px; position: relative; }
+.dash-progress::before { content: ''; position: absolute; top: 11px; left: 12px; right: 12px; height: 2px; background: rgba(0,0,0,0.08); z-index: 0; }
+body[data-theme="dark"] .dash-progress::before { background: rgba(255,255,255,0.1); }
+.dash-step { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dash-step-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--surface); color: var(--text-light); border: 2px solid var(--border); transition: all 0.25s; }
+.dash-step.done .dash-step-dot { background: #b9e0b9; color: white; border-color: #b9e0b9; }
+.dash-step.current .dash-step-dot { background: var(--accent); color: white; border-color: var(--accent); transform: scale(1.1); box-shadow: 0 0 0 4px rgba(212, 168, 160, 0.2); }
+.dash-step-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-light); text-align: center; }
+.dash-step.done .dash-step-label { color: #2e6e2e; }
+.dash-step.current .dash-step-label { color: var(--accent); }
+
+.dash-detail { border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1.5px solid transparent; background: var(--card-bg); }
+.dash-detail.menstrual { background: #fdeaea; border-color: #f5a0a0; }
+.dash-detail.follicular { background: #eaf7ea; border-color: #b9e0b9; }
+.dash-detail.ovulation { background: #e6f5f5; border-color: #7ec8c8; }
+.dash-detail.luteal { background: #f4ecf8; border-color: #d4bce0; }
+body[data-theme="dark"] .dash-detail.menstrual { background: #3a2222; border-color: #6a3232; }
+body[data-theme="dark"] .dash-detail.follicular { background: #223a22; border-color: #326a32; }
+body[data-theme="dark"] .dash-detail.ovulation { background: #1f3535; border-color: #2e5f5f; }
+body[data-theme="dark"] .dash-detail.luteal { background: #2e223a; border-color: #4e3266; }
+.dash-block { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+body[data-theme="dark"] .dash-block { border-bottom-color: rgba(255,255,255,0.08); }
+.dash-block:last-child { border-bottom: none; padding-bottom: 0; }
+.dash-block:first-child { padding-top: 0; }
+.dash-block-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 8px; }
+.dash-block-body { font-size: 13.5px; color: var(--text); line-height: 1.55; }
+.dash-detail ul { list-style: none; padding: 0; margin: 0; }
+.dash-detail li { padding: 4px 0 4px 18px; position: relative; font-size: 13.5px; color: var(--text); line-height: 1.5; }
+.dash-detail li::before { content: '•'; position: absolute; left: 4px; color: var(--text-light); font-weight: bold; }
+
+.today-grid { display: flex; flex-direction: column; gap: 0; }
+@media (min-width: 900px) {
+  .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .today-grid .dash-detail, .today-grid .dash-banner { grid-column: 1 / -1; }
+  .today-grid .card { margin-bottom: 0; }
+}
+
+.health-grid { display: flex; flex-direction: column; gap: 0; }
+@media (min-width: 900px) {
+  .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .health-grid .health-summary { grid-column: 1 / -1; }
+  .health-grid .card, .health-grid > div { margin-bottom: 0; }
+}
+
+.settings-grid { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 900px) {
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .settings-grid > div { margin-bottom: 0; }
+}
+
+.settings-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--divider); }
+.settings-row:last-child { border-bottom: none; }
+.settings-row .label { font-size: 14px; font-weight: 500; color: var(--text); }
+.settings-row .desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle .slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; border-radius: 26px; cursor: pointer; transition: 0.3s; }
+.toggle .slider::before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+.toggle input:checked + .slider { background: var(--accent); }
+.toggle input:checked + .slider::before { transform: translateX(20px); }
+
+/* ═══ INSIGHTS (prototype style) ═══ */
+.ins-heading { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 27px; }
+.ins-heading h1 { font-size: clamp(27px,3vw,36px); letter-spacing: -1px; line-height: 1.15; margin: 0 0 7px; font-weight: 750; }
+.ins-heading .subtitle { color: var(--text-muted); font-size: 13px; margin: 0; }
+.ins-pill { white-space: nowrap; padding: 9px 13px; border: 1px solid var(--border); border-radius: 12px; font-size: 12px; color: var(--text-muted); background: var(--surface); }
+
+.ins-update { display: flex; gap: 14px; background: var(--card-bg); border: 1px solid var(--divider); border-radius: 18px; padding: 19px 21px; margin-bottom: 20px; }
+.ins-update .ins-icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 13px; background: #f8e7e1; font-size: 20px; }
+body[data-theme="dark"] .ins-update .ins-icon { background: #3d2a26; }
+.ins-update .eyebrow { font-size: 11px; letter-spacing: 1px; font-weight: 800; color: #587663; text-transform: uppercase; margin-bottom: 5px; }
+body[data-theme="dark"] .ins-update .eyebrow { color: #8fa896; }
+.ins-update p { font-size: 14px; margin: 3px 0; }
+.ins-update p.muted { font-size: 12px; color: var(--text-muted); }
+
+.ins-metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; margin-bottom: 21px; }
+.ins-metric { border: 1px solid var(--border); border-radius: 19px; background: var(--surface); padding: 18px; }
+.ins-metric .mlabel { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.ins-metric .mvalue { font-size: 29px; font-weight: 780; letter-spacing: -0.7px; }
+.ins-metric .mvalue small { font-size: 12px; color: var(--text-muted); font-weight: 500; letter-spacing: 0; }
+.ins-metric .mnote { font-size: 11px; color: #587663; margin-top: 4px; }
+body[data-theme="dark"] .ins-metric .mnote { color: #8fa896; }
+
+.ins-panel { border: 1px solid var(--border); border-radius: 19px; background: var(--surface); padding: 23px; margin-bottom: 21px; min-width: 0; }
+.ins-panelhead { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; }
+.ins-panel h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -0.3px; font-weight: 700; }
+.ins-panel .desc { color: var(--text-muted); font-size: 13px; margin: 0; }
+.ins-legend { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.ins-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: #b8cbbd; margin-right: 6px; }
+
+.ins-chart { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 9px; margin-top: 23px; min-height: 240px; overflow-x: auto; overflow-y: hidden; }
+.ins-yaxis { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-bottom: 33px; color: var(--text-light); font-size: 11px; }
+.ins-plot { height: 240px; display: grid; grid-template-rows: 1fr 33px; position: relative; min-width: 100%; }
+.ins-grid { position: absolute; inset: 0 0 33px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.ins-grid span { border-top: 1px dashed var(--divider); }
+.ins-bars { z-index: 1; position: relative; display: grid; grid-template-columns: repeat(var(--count,1), minmax(28px, 1fr)); gap: clamp(4px,1.2vw,14px); align-items: end; padding: 0 6px; min-width: calc(var(--count,1) * 34px); }
+.ins-baritem { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.ins-value { font-size: 11px; font-weight: 750; color: var(--text); margin-bottom: 6px; }
+.ins-bar { width: min(100%,42px); min-width: 12px; height: var(--height,10%); background: #b8cbbd; border-radius: 8px 8px 3px 3px; transition: 0.2s; cursor: default; }
+body[data-theme="dark"] .ins-bar { background: #4a6a55; }
+.ins-bar.latest { background: #789481; }
+body[data-theme="dark"] .ins-bar.latest { background: #8fa896; }
+.ins-bar:hover { background: #587663; transform: translateY(-3px); }
+.ins-xlabel { height: 33px; display: flex; align-items: center; justify-content: center; color: var(--text-light); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ins-chartnote { background: var(--sagebg); color: #536c5b; padding: 11px 13px; border-radius: 11px; font-size: 12px; margin-top: 16px; }
+body[data-theme="dark"] .ins-chartnote { color: #a8c4b0; }
+
+.ins-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 21px; }
+.ins-insight { display: flex; gap: 11px; padding: 14px 0; border-bottom: 1px solid var(--divider); }
+.ins-insight:last-child { border-bottom: 0; padding-bottom: 0; }
+.ins-iicon { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; background: #f0eafa; border-radius: 11px; font-size: 16px; }
+body[data-theme="dark"] .ins-iicon { background: #2e223a; }
+.ins-insight h3 { font-size: 13px; margin: 0 0 4px; font-weight: 700; }
+.ins-insight p { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+.ins-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--divider); font-size: 13px; }
+.ins-row:last-child { border: 0; }
+.ins-row span { color: var(--text-muted); }
+.ins-row strong { text-align: right; }
+.ins-disclaimer { font-size: 11px; color: var(--text-light); line-height: 1.5; margin: 0 2px; }
+.ins-empty { color: var(--text-muted); font-size: 13px; padding: 12px 0; }
+
+@media (max-width: 640px) {
+  .ins-heading { flex-direction: column; }
+  .ins-metrics { grid-template-columns: 1fr; gap: 9px; }
+  .ins-metric { padding: 14px 16px; }
+  .ins-bottom { grid-template-columns: 1fr; gap: 0; }
+  .ins-panel { padding: 17px 14px; }
+  .ins-legend { display: none; }
+  .ins-chart { grid-template-columns: 25px minmax(0,1fr); gap: 5px; }
+  .ins-bars { gap: 4px; padding: 0 2px; grid-template-columns: repeat(var(--count,1), minmax(24px, 1fr)); min-width: calc(var(--count,1) * 28px); }
+  .ins-value { font-size: 10px; }
+  .ins-xlabel { font-size: 10px; }
+}
+
+/* ═══ LEARN ═══ */
+.learn-hero { background: linear-gradient(135deg, var(--learn-sage) 0%, #526f5d 100%); border-radius: 24px; padding: 48px 40px; color: white; margin-bottom: 32px; position: relative; overflow: hidden; }
+body[data-theme="dark"] .learn-hero { background: linear-gradient(135deg, #3a4a40 0%, #25332a 100%); }
+.learn-hero::after { content: '🌿'; position: absolute; right: -20px; bottom: -20px; font-size: 180px; opacity: 0.1; pointer-events: none; }
+.learn-hero h2 { font-size: 36px; font-weight: 700; margin-bottom: 12px; line-height: 1.1; letter-spacing: -0.02em; }
+.learn-hero p { font-size: 17px; opacity: 0.9; margin-bottom: 32px; max-width: 480px; line-height: 1.6; }
+.learn-hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.learn-hero .btn { background: white; color: #2d2d2d; padding: 12px 28px; font-size: 15px; }
+
+.learn-quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+@media (min-width: 768px) { .learn-quick-links { grid-template-columns: repeat(4, 1fr); } }
+.learn-quick-link { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 24px 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.learn-quick-link:hover { border-color: var(--learn-sage); transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.learn-quick-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+.learn-quick-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.learn-quick-sub { font-size: 13px; color: var(--text-muted); }
+
+.learn-continue { background: var(--learn-cream); border: 1.5px solid var(--border); border-radius: 20px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; cursor: pointer; transition: border-color 0.15s; }
+.learn-continue:hover { border-color: var(--learn-sage); }
+.learn-continue-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--learn-sage); margin-bottom: 6px; }
+.learn-continue-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.learn-progress-pill { background: var(--learn-sage); color: white; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+.learn-controls { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.learn-search-input { flex: 1; min-width: 240px; padding: 16px 20px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--surface); font-size: 15px; color: var(--text); font-family: inherit; }
+.learn-search-input:focus { outline: none; border-color: var(--learn-sage); }
+
+.learn-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 32px; scrollbar-width: none; }
+.learn-filters::-webkit-scrollbar { display: none; }
+.learn-filter-btn { padding: 10px 20px; border-radius: 24px; border: 1.5px solid var(--border); background: var(--surface); font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; font-family: inherit; }
+.learn-filter-btn:hover { border-color: var(--learn-sage); color: var(--text); }
+.learn-filter-btn.active { background: var(--learn-sage); border-color: var(--learn-sage); color: white; font-weight: 600; }
+
+.learn-category-title { font-size: 22px; font-weight: 700; color: var(--text); margin: 48px 0 20px; display: flex; align-items: center; gap: 8px; }
+.learn-category-title:first-of-type { margin-top: 0; }
+
+.learn-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 768px) { .learn-grid { grid-template-columns: 1fr 1fr; } }
+
+.learn-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px; transition: all 0.2s; cursor: pointer; position: relative; }
+.learn-card:hover { border-color: var(--learn-sage); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.06); }
+.learn-card.completed::after { content: '✓'; position: absolute; top: 20px; right: 20px; background: #b9e0b9; color: #2e6e2e; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+
+.learn-card-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--learn-terra); }
+.learn-card-title { font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.learn-card-summary { font-size: 14.5px; color: var(--text-muted); line-height: 1.6; flex: 1; }
+.learn-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--text-light); }
+.learn-card-time { display: flex; align-items: center; gap: 6px; }
+
+.article-viewer { background: var(--surface); border-radius: 24px; padding: 48px; max-width: 800px; margin: 0 auto; }
+.article-meta { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; font-size: 13px; color: var(--text-muted); }
+.article-category { background: var(--learn-sage-light); padding: 6px 14px; border-radius: 14px; font-weight: 600; color: var(--learn-sage); }
+.article-title { font-size: 34px; font-weight: 700; margin-bottom: 32px; line-height: 1.2; letter-spacing: -0.02em; }
+.article-body p { font-size: 17px; line-height: 1.8; margin-bottom: 24px; color: var(--text); }
+
+.article-section-title { font-size: 20px; font-weight: 700; color: var(--text); margin: 40px 0 20px; }
+.article-list { list-style: none; padding: 0; margin: 0 0 32px 0; }
+.article-list li { font-size: 16px; line-height: 1.7; color: var(--text); padding: 8px 0 8px 28px; position: relative; }
+.article-list.do li::before { content: '✓'; position: absolute; left: 0; color: var(--learn-sage); font-weight: bold; font-size: 18px; }
+.article-list.dont li::before { content: '✗'; position: absolute; left: 0; color: var(--learn-terra); font-weight: bold; font-size: 18px; }
+
+.article-warning { background: #fff3cd; border-left: 4px solid #ffd966; padding: 20px 24px; border-radius: 12px; font-size: 15px; line-height: 1.6; color: #7a5a00; margin: 32px 0; }
+body[data-theme="dark"] .article-warning { background: #3d3418; color: #e0c878; border-left-color: #6a5a2a; }
+
+.article-source { font-size: 14px; color: var(--text-muted); margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--divider); }
+.article-source a { color: var(--learn-sage); text-decoration: none; font-weight: 600; }
+.article-source a:hover { text-decoration: underline; }
+
+.article-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+window.onerror = function(msg, url, line, col, err) {
+  document.getElementById('root').innerHTML =
+    '<div class="error-box"><b>JAVASCRIPT ERROR:</b><br>' +
+    msg + '<br><br>Line: ' + line + '<br>' +
+    (err && err.stack ? '<pre>' + err.stack + '</pre>' : '') +
+    '</div>';
+  return false;
+};
+</script>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+<script>
+if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
+  document.getElementById('root').innerHTML =
+    '<div class="error-box"><b>React failed to load!</b></div>';
+} else {
+  var useState = React.useState;
+  var useEffect = React.useEffect;
+
+  function pad2(n) { return String(n).padStart(2,'0'); }
+  function getToday() { var d = new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function parseDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function fmt(d) { return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function addDays(s, n) { var d = parseDate(s); d.setDate(d.getDate()+n); return fmt(d); }
+  function daysBetween(a, b) { return Math.round((parseDate(a) - parseDate(b)) / 86400000); }
+  function formatDate(s) { if (!s) return ''; return parseDate(s).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }); }
+  function isToday(s) { return s === getToday(); }
+  function getMonthDays(y,m) { return new Date(y,m+1,0).getDate(); }
+  function getFirstDayOfMonth(y,m) { return new Date(y,m,1).getDay(); }
+  function formatMonthYear(y,m) { return new Date(y,m).toLocaleDateString('en-US',{month:'long',year:'numeric'}); }
+
+  var EMOTIONS = [
+	  { id: 'happy',       emoji: '😊', label: 'Happy' },
+	  { id: 'calm',        emoji: '😌', label: 'Calm' },
+	  { id: 'moody',       emoji: '🌧️', label: 'Moody' },
+	  { id: 'irritated',   emoji: '😤', label: 'Irritated' },
+	  { id: 'anxious',     emoji: '😰', label: 'Anxious' },
+	  { id: 'depressed',   emoji: '😔', label: 'Depressed' },
+	  { id: 'tired',       emoji: '😴', label: 'Tired' },
+	  { id: 'overwhelmed', emoji: '🤯', label: 'Overwhelmed' },
+	  { id: 'lonely',      emoji: '👤', label: 'Lonely' },
+	  { id: 'fine',        emoji: '👌', label: 'Fine' },
+	  { id: 'unknown',     emoji: '❓', label: "I don't know" }
+	];
+  function getEmotion(id) {
+    for (var i = 0; i < EMOTIONS.length; i++) { if (EMOTIONS[i].id === id) return EMOTIONS[i]; }
+    return { emoji: '•', label: '' };
+  }
+
+  var LEARN_CATEGORIES = ['All', 'Cramp Relief', 'Food & Nutrition', 'Movement', 'Physical Symptoms', 'Mood & Sleep', 'Hygiene', 'Cycle & Symptoms'];
+
+  var EDUCATION_ARTICLES = [
+    { id: 'cramp-1', category: 'Cramp Relief', title: 'Why do period cramps happen?', time: '4 min', summary: 'Understand why your uterus contracts and when to take pain seriously.', content: ['Period cramps (dysmenorrhoea) occur because substances called prostaglandins cause the uterus to contract to shed its lining. Pain is usually felt in the lower abdomen, back, or thighs.', 'Cramps often begin just before or around the start of bleeding and may come in waves. For some, the pain is mild; for others, it interrupts everyday life.', 'Severe or worsening pain should not automatically be considered normal. Tracking your pain helps you notice patterns and gives you data to share with a doctor.'], dos: ['Track when pain starts, how long it lasts, and how intense it is.', 'Note if it affects studying, sleep, or daily activities.', 'Use heat and rest if it helps.'], donts: ['Don\'t assume agonizing pain is just "part of being a woman."', 'Don\'t ignore pain that suddenly gets much worse.', 'Don\'t skip meals or hydration.'], warning: 'If pain is severe, worsening, different from your usual pattern, or interfering with daily life, consult a doctor. Severe pelvic pain with fever or faintness requires urgent care.', source: 'MedlinePlus — Period Pain', sourceUrl: 'https://medlineplus.gov/periodpain.html' },
+    { id: 'cramp-2', category: 'Cramp Relief', title: 'How to use heat for cramps', time: '3 min', summary: 'Simple, safe steps for using a hot water bottle or heating pad.', content: ['Heat is one of the most effective simple self-care measures for menstrual cramps. It helps relax the uterine muscles and increases blood flow.', 'A warm bath, a hot-water bottle, or a heating pad placed on your lower abdomen or back can provide significant comfort.'], dos: ['Wrap the heat source in a towel before applying.', 'Use comfortable warmth for 15–20 minutes.', 'Combine heat with rest or gentle movement.'], donts: ['Don\'t place a very hot surface directly against bare skin.', 'Don\'t sleep with an unsafe heating pad on high.', 'Don\'t use heat on numb or irritated skin.'], warning: 'If cramps are so severe that heat doesn\'t help and you cannot function, please see a doctor. You may need further pain management.', source: 'NHS — Period Pain', sourceUrl: 'https://www.nhs.uk/symptoms/period-pain/' },
+    { id: 'cramp-3', category: 'Cramp Relief', title: 'When cramps need medical attention', time: '3 min', summary: 'Recognising when pain is a warning sign.', content: ['While cramps are common, severe pain that disrupts your life is not something you have to tolerate.', 'Conditions like endometriosis, fibroids, or pelvic inflammatory disease can cause severe period pain. Getting checked early can lead to better management.'], dos: ['Track your pain levels and symptoms.', 'Prepare a symptom history for your appointment.', 'Ask about further testing or pain relief options.'], donts: ['Don\'t let embarrassment stop you from seeking help.', 'Don\'t accept a dismissive answer if you feel something is wrong.', 'Don\'t self-medicate with unprescribed strong painkillers.'], warning: 'Seek medical advice for pain that is severe, worsening, or different from your usual pattern, especially if self-care is not helping.', source: 'NHS — Endometriosis', sourceUrl: 'https://www.nhs.uk/conditions/endometriosis/' },
+    { id: 'food-1', category: 'Food & Nutrition', title: 'What should I eat during my period?', time: '5 min', summary: 'Iron, whole grains, calcium, and staying hydrated.', content: ['Food can support general health and may help with some symptoms, but no single food reliably eliminates period pain.', 'Iron-rich foods (dal, chana, rajma, leafy greens) help replace iron lost through bleeding. Whole grains and fibre (oats, whole-wheat roti) support digestion.', 'Calcium-rich foods (milk, curd, yogurt) support bone health and may help with PMS. Staying hydrated is crucial, especially if you are bloated.'], dos: ['Eat regular, balanced meals.', 'Include a variety of foods.', 'Notice which meals make you feel comfortable and satisfied.'], donts: ['Don\'t skip meals to compensate for cravings.', 'Don\'t follow restrictive "period detoxes".', 'Don\'t take high-dose iron supplements without advice.'], warning: 'If you experience extreme fatigue or dizziness, you may have iron deficiency. Please ask a doctor for a blood test rather than self-supplementing.', source: 'Mayo Clinic — PMS Treatment', sourceUrl: 'https://www.mayoclinic.org/diseases-conditions/premenstrual-syndrome/diagnosis-treatment/drc-20376787' },
+    { id: 'food-2', category: 'Food & Nutrition', title: 'What to eat when you have cramps', time: '3 min', summary: 'Satisfying, balanced meal ideas that won\'t upset your stomach.', content: ['The goal is a satisfying, balanced meal—not a special diet that promises to stop cramps.', 'Good options include: Oats with banana and nuts, idli with sambar, rice or roti with dal and vegetables, khichdi, or fruit and yogurt.'], dos: ['Eat regularly to maintain energy.', 'Choose warm, comforting meals if they feel good.', 'Include protein and fibre.'], donts: ['Don\'t force yourself to eat heavy meals if you feel nauseous.', 'Don\'t rely only on sugary snacks for energy.', 'Don\'t skip dinner if you are hungry.'], warning: 'If you are unable to keep food or water down due to severe pain or nausea, seek medical care to prevent dehydration.', source: 'ACOG — Painful Periods', sourceUrl: 'https://www.acog.org/womens-health/faqs/dysmenorrhea-painful-periods' },
+    { id: 'food-3', category: 'Food & Nutrition', title: 'Period cravings and chocolate', time: '3 min', summary: 'How to handle cravings without guilt.', content: ['Appetite and cravings can change during the menstrual cycle. Craving chocolate or sweets is incredibly common.', 'A craving does not mean you lack self-control. It is often linked to hormonal shifts and a need for quick energy.', 'Regular meals and satisfying snacks may help prevent excessive hunger. Combining a treat with a filling snack (like chocolate with nuts or yogurt) can help you feel satisfied.'], dos: ['Enjoy treats without guilt.', 'Pair a sweet craving with a filling snack (fruit, nuts).', 'Eat regular meals.'], donts: ['Don\'t label foods as "bad" or "good".', 'Don\'t skip meals to "save calories" for a treat.', 'Don\'t feel ashamed of your appetite changes.'], warning: 'If you experience severe binge-eating episodes or severe distress around food, please speak to a healthcare professional.', source: 'NHS — PMS', sourceUrl: 'https://www.nhs.uk/conditions/pre-menstrual-syndrome/' },
+    { id: 'food-4', category: 'Food & Nutrition', title: 'Iron deficiency and period fatigue', time: '4 min', summary: 'Why heavy bleeding causes tiredness and what to do.', content: ['People with heavy menstrual bleeding can be at higher risk of iron deficiency, which may cause tiredness, weakness, headaches, or breathlessness.', 'Iron helps your body make red blood cells. If you bleed heavily, you may need more iron than usual.'], dos: ['Notice and record unusually heavy bleeding.', 'Track fatigue and whether it affects activities.', 'Include iron-rich foods (dal, leafy greens, meat).'], donts: ['Don\'t treat unexplained fatigue with supplements alone.', 'Don\'t ignore breathlessness or fainting.', 'Don\'t assume tiredness is just "part of your period".'], warning: 'Significant breathlessness, fainting, or dizziness alongside heavy bleeding warrants prompt medical assessment.', source: 'MedlinePlus — Iron Deficiency Anaemia', sourceUrl: 'https://medlineplus.gov/ency/article/000584.htm' },
+    { id: 'move-1', category: 'Movement', title: 'Exercises that may help with cramps', time: '5 min', summary: 'Gentle walking, stretching, and yoga for period comfort.', content: ['Gentle movement releases endorphins, which act as natural painkillers. It can also help with bloating and mood.', 'Try these movements: 1. Comfortable walking. 2. Cat–cow stretch (on hands and knees). 3. Child\'s pose (kneel and fold forward). 4. Knees-to-chest stretch (lie on back, hug knees).', 'Movement is optional on painful days; you don\'t need to force a workout. The goal is comfort, not pushing through pain.'], dos: ['Move at a comfortable pace.', 'Stop if a stretch increases your pain.', 'Choose gentle yoga, walking, or swimming.'], donts: ['Don\'t force yourself into painful positions.', 'Don\'t exercise if you feel faint or unwell.', 'Don\'t feel guilty for resting instead.'], warning: 'If exercise makes your pain drastically worse, or if you experience pain during sex or bowel movements, talk to a healthcare professional.', source: 'NHS — Period pain', sourceUrl: 'https://www.nhs.uk/symptoms/period-pain/' },
+    { id: 'symptom-1', category: 'Physical Symptoms', title: 'Bloating and water retention', time: '4 min', summary: 'Managing fullness, gas, and abdominal discomfort.', content: ['Bloating is a very common premenstrual symptom caused by hormonal fluctuations that lead to water retention and slower digestion.', 'You may notice a swollen-feeling abdomen, fullness, or tight clothing around the time of your period.'], dos: ['Maintain regular hydration (drink more water).', 'Try comfortable movement like walking.', 'Eat at a pace that suits you.', 'Track when bloating occurs.'], donts: ['Don\'t promise that a "detox drink" or laxative will fix it.', 'Don\'t overindulge in salty packaged snacks or fizzy drinks.', 'Don\'t wear tight, restrictive clothing.'], warning: 'Persistent or frequent bloating, especially with significant pain, vomiting, unexplained weight loss, or changes in bowel habits, should be medically assessed.', source: 'NHS — Bloating', sourceUrl: 'https://www.nhs.uk/symptoms/bloating/' },
+    { id: 'symptom-2', category: 'Physical Symptoms', title: 'Headaches during your period', time: '3 min', summary: 'Tracking menstrual migraines and when to seek care.', content: ['Some people experience headaches or menstrual migraines around the time of their period.', 'Maintaining regular meals, getting sufficient sleep, and staying hydrated may help.'], dos: ['Record when the headache starts relative to your period.', 'Note intensity, duration, and associated symptoms (nausea, light sensitivity).', 'Track sleep, meals, and hydration.'], donts: ['Don\'t assume a severe or new headache is simply a period symptom.', 'Don\'t skip meals or water.', 'Don\'t ignore sudden, extreme pain.'], warning: 'A sudden, extremely severe headache or a headache with weakness, confusion, fainting, vision loss, or other neurological symptoms needs urgent assessment.', source: 'NHS — Period Problems', sourceUrl: 'https://www.nhs.uk/conditions/periods/period-problems/' },
+    { id: 'symptom-3', category: 'Physical Symptoms', title: 'Breast tenderness before a period', time: '3 min', summary: 'Comfort measures and what changes to watch for.', content: ['Breast tenderness can occur as part of PMS and may vary from cycle to cycle. It is usually caused by hormonal changes.', 'It often resolves once your period starts.'], dos: ['Use a comfortable, well-fitting bra if it helps.', 'Track the timing and intensity of tenderness.', 'Use a warm compress if it feels soothing.'], donts: ['Don\'t ignore a new lump.', 'Don\'t ignore persistent focal pain or skin changes.', 'Don\'t assume all breast pain is hormonal.'], warning: 'Seek medical advice for a new lump, persistent focal pain, skin changes, or nipple discharge that is unusual for you.', source: 'NHS — Breast Pain', sourceUrl: 'https://www.nhs.uk/conditions/breast-pain/' },
+    { id: 'mood-1', category: 'Mood & Sleep', title: 'Understanding PMS mood changes', time: '4 min', summary: 'Why hormones affect your emotions and how to cope.', content: ['Premenstrual syndrome (PMS) can include mood changes, irritability, anxiety, fatigue, sleep changes, and food cravings.', 'These changes are linked to the drop in estrogen and progesterone before your period. Not everyone experiences the same symptoms.'], dos: ['Track mood and physical symptoms across at least two cycles.', 'Try a regular sleep schedule.', 'Make time for relaxing activities or social support.'], donts: ['Don\'t dismiss serious distress as "just hormones."', 'Don\'t assume all mood changes can be solved through lifestyle alone.', 'Don\'t isolate yourself if you need support.'], warning: 'Seek professional advice when symptoms are persistent, severe, or disruptive to your life. If you have thoughts of self-harm, seek immediate help.', source: 'NHS — PMS', sourceUrl: 'https://www.nhs.uk/conditions/pre-menstrual-syndrome/' },
+    { id: 'mood-2', category: 'Mood & Sleep', title: 'Sleep and periods', time: '3 min', summary: 'Building a simple sleep routine to manage fatigue.', content: ['Sleep difficulties and tiredness can occur around menstruation, and poor sleep can make day-to-day discomfort harder to manage.', 'Fatigue is a common symptom, especially if your flow is heavy.'], dos: ['Keep a broadly consistent bedtime and wake-up time.', 'Make your room comfortable and reduce light/noise.', 'Limit late-day caffeine.', 'Try gentle breathing before bed.'], donts: ['Don\'t ignore ongoing insomnia.', 'Don\'t rely on alcohol to fall asleep.', 'Don\'t assume severe fatigue is normal if it disrupts your life.'], warning: 'Ongoing insomnia, severe fatigue, or sleep difficulties that affect daily life deserve medical advice.', source: 'NHS — PMS', sourceUrl: 'https://www.nhs.uk/conditions/pre-menstrual-syndrome/' },
+    { id: 'hygiene-1', category: 'Hygiene', title: 'How to use pads comfortably', time: '3 min', summary: 'Safe, practical steps for pad use.', content: ['Pads are an accessible, easy-to-use menstrual product. Proper use prevents odour and irritation.', 'Change your pad regularly—sooner if it becomes full, wet, or uncomfortable.'], dos: ['Wash your hands before and after handling a pad.', 'Attach it securely to clean underwear.', 'Wrap the used pad and place it in a bin.'], donts: ['Don\'t flush pads down the toilet.', 'Don\'t keep wearing a damp or uncomfortable pad for too long.', 'Don\'t use fragranced products to mask irritation or odour.'], warning: 'If you experience persistent irritation, a rash, or unusual discharge while using pads, switch brands or speak to a pharmacist.', source: 'CDC — Menstrual Hygiene', sourceUrl: 'https://www.cdc.gov/hygiene/about/menstrual-hygiene.html' },
+    { id: 'hygiene-2', category: 'Hygiene', title: 'Tampons and menstrual cups', time: '4 min', summary: 'Important safety instructions and TSS warning signs.', content: ['Tampons and cups sit inside the vagina. They require careful hygiene and adherence to time limits.', 'For tampons, follow package instructions, use the lowest absorbency that meets your needs, and never exceed eight hours of wear.'], dos: ['Wash hands before insertion.', 'Change tampons every 4-8 hours.', 'Clean menstrual cups according to the manufacturer\'s instructions.'], donts: ['Don\'t leave a tampon in longer than 8 hours.', 'Don\'t force insertion if it is painful.', 'Don\'t ignore sudden fever or rash while using a tampon.'], warning: 'Tampon use carries a rare but serious risk of toxic shock syndrome (TSS). Sudden fever, dizziness, vomiting, rash, or feeling severely unwell while using a tampon needs urgent medical assessment.', source: 'ACOG — Your First Period', sourceUrl: 'https://www.acog.org/womens-health/faqs/your-first-period' },
+    { id: 'hygiene-3', category: 'Hygiene', title: 'Vulvar hygiene and intimate care', time: '4 min', summary: 'Cleaning the external area without disrupting natural balance.', content: ['The vulva is the external genital area, while the vagina is the internal canal. The vagina generally cleans itself.', 'You do not need to wash inside the vagina, and you do not need special soaps or douches.'], dos: ['Wash the external area gently with water.', 'Wipe from front to back after using the toilet.', 'Wear breathable underwear.'], donts: ['Don\'t wash inside the vagina or douche.', 'Don\'t use vaginal deodorants or scented wipes.', 'Don\'t assume itching or an unusual smell is caused by poor cleanliness.'], warning: 'Changes in discharge colour, smell, or texture—particularly alongside itching, soreness, or pelvic pain—may need medical assessment.', source: 'NHS — Vaginal Discharge', sourceUrl: 'https://www.nhs.uk/symptoms/vaginal-discharge/' },
+    { id: 'cycle-1', category: 'Cycle & Symptoms', title: 'Menstrual cycle basics', time: '5 min', summary: 'The four phases and how they affect your body.', content: ['The menstrual cycle involves changes in hormones, the ovaries, and the uterine lining.', 'Phase 1: Menstruation (shedding). Phase 2: Follicular phase (energy rebuilds). Phase 3: Ovulation (an egg is released). Phase 4: Luteal phase (hormones drop, PMS may occur).', 'Not everyone\'s experience follows the exact same schedule. An app cannot confirm ovulation solely from a calendar prediction.'], dos: ['Track your cycle dates.', 'Notice changes in energy and mood.', 'Use predictions as estimates.'], donts: ['Don\'t assume a 28-day cycle is the only "normal" one.', 'Don\'t rely solely on an app to avoid pregnancy.', 'Don\'t panic if your cycle shifts slightly.'], warning: 'If your cycle is consistently shorter than 21 days or longer than 35 days, or if your periods stop unexpectedly, consult a healthcare professional.', source: 'WHO — Menstrual Health', sourceUrl: 'https://www.who.int/news-room/fact-sheets/detail/menstrual-health' },
+    { id: 'cycle-2', category: 'Cycle & Symptoms', title: 'Heavy periods and unusual bleeding', time: '4 min', summary: 'How to know if your flow is too heavy.', content: ['Heavy bleeding can interfere with everyday activities and contribute to iron deficiency.', 'Signs include soaking through a pad or tampon every 1-2 hours for several hours, needing to change at night, or bleeding lasting more than 7 days.'], dos: ['Track how long bleeding lasts.', 'Track how often you change products.', 'Note dizziness or unusual fatigue.'], donts: ['Don\'t normalise soaking through products hourly.', 'Don\'t ignore severe weakness.', 'Don\'t assume it\'s just your "normal" if it changes suddenly.'], warning: 'Heavy bleeding accompanied by dizziness, fainting, severe weakness, or other serious symptoms needs prompt care.', source: 'ACOG — Heavy Menstrual Bleeding', sourceUrl: 'https://www.acog.org/womens-health/faqs/heavy-menstrual-bleeding' },
+    { id: 'cycle-3', category: 'Cycle & Symptoms', title: 'Irregular periods and PCOS', time: '5 min', summary: 'What causes irregularity and when to see a doctor.', content: ['A late period can have many causes: stress, weight changes, excessive exercise, hormonal contraception, PCOS, thyroid problems, or pregnancy.', 'Polycystic ovary syndrome (PCOS) is a hormonal condition associated with irregular periods, acne, and excess hair growth.'], dos: ['Review your last period dates.', 'Consider recent changes in routine or health.', 'Track recurring cycle changes.'], donts: ['Don\'t use a period app to rule out pregnancy.', 'Don\'t self-diagnose PCOS based on a missed period.', 'Don\'t ignore periods that repeatedly disappear.'], warning: 'If periods repeatedly disappear, become consistently irregular, or are accompanied by severe acne or hair growth, consult a doctor.', source: 'NHS — PCOS', sourceUrl: 'https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/' }
+  ];
+
+  var PHASES = {
+    menstrual: { emoji: '🩸', label: 'Menstrual Phase', color: 'menstrual', whatHappening: 'Your uterine lining is shedding. Estrogen and progesterone are at their lowest.', typicalChanges: 'Estrogen and progesterone are at their lowest. The uterine lining is shedding.', symptoms: ['Cramps in lower abdomen or back','Fatigue and low energy','Headaches or migraines','Bloating and water retention','Mood sensitivity'], selfCare: ['Prioritise rest and slower mornings','Apply a heating pad for cramps','Eat iron-rich foods','Stay hydrated','Gentle walks or restorative yoga'], feelings: 'You may feel tired, crampy, or emotionally tender.' },
+    follicular: { emoji: '🌱', label: 'Follicular Phase', color: 'follicular', whatHappening: 'Estrogen is rising. Follicles are maturing, and your energy is rebuilding.', typicalChanges: 'Estrogen is rising. Follicles in the ovaries are maturing, and your energy is rebuilding.', symptoms: ['Higher energy and focus','Clearer skin','Improved mood and motivation','Increased creativity','Mild to no symptoms for most'], selfCare: ['Great time to start new projects','Try higher-intensity workouts','Eat fermented foods','Get quality sleep','Socialise'], feelings: 'You may feel motivated, social, and mentally clear.' },
+    ovulation: { emoji: '✨', label: 'Ovulation Phase', color: 'ovulation', whatHappening: 'An egg is released from the ovary. Estrogen peaks and LH surges.', typicalChanges: 'Estrogen peaks and LH surges, releasing a mature egg. This is your most fertile window.', symptoms: ['Clear, stretchy discharge','Mild twinge on one side','Higher libido','Slight rise in body temperature','Peak energy and confidence'], selfCare: ['Track if you\'re trying to conceive','Lighter meals','Stay hydrated','Listen to your body','Note any ovulation pain'], feelings: 'You may feel confident, outgoing, and physically energetic.' },
+    luteal: { emoji: '🌙', label: 'Luteal Phase', color: 'luteal', whatHappening: 'Progesterone rises to support a potential pregnancy. If none, levels fall toward the end, triggering PMS.', typicalChanges: 'Progesterone rises to support a potential pregnancy. If none, hormone levels fall toward the end, triggering PMS.', symptoms: ['Bloating and water retention','Mood swings and irritability','Cravings','Fatigue or low energy','Headaches or acne flare-ups'], selfCare: ['Magnesium-rich foods','Reduce caffeine and salt','Prioritise sleep','Gentle movement','Complex carbs for steady energy'], feelings: 'You may feel more introspective, tired, or emotional.' },
+    unknown: { emoji: '🌿', label: 'Not enough data', color: 'unknown', whatHappening: 'Log a few periods so we can figure out which phase you\'re in.', typicalChanges: 'Log a few periods and we\'ll figure out which phase you\'re in.', symptoms: [], selfCare: ['Log your period start dates for 2-3 cycles','The more you log, the more accurate your predictions'], feelings: '' }
+  };
+
+  function deriveStarts(days) {
+    if (!days || days.length === 0) return [];
+    var sorted = days.slice().sort();
+    var starts = [sorted[0]];
+    for (var i = 1; i < sorted.length; i++) { if (daysBetween(sorted[i], sorted[i-1]) > 1) starts.push(sorted[i]); }
+    return starts;
+  }
+
+  var API = '/FlowTrack/api';
+  function api(endpoint, options) {
+    options = options || {};
+    return fetch(API + endpoint, {
+      method: options.method || 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: options.body
+    }).then(function(res) {
+      if (!res.ok) return res.text().then(function(t) { throw new Error(t); });
+      if (res.status === 204) return null;
+      return res.json();
+    });
+  }
+
+  function applyTheme(theme) { document.body.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light'); }
+
+  var NAV_ITEMS = [
+    { id: 'today', label: 'Today' },
+    { id: 'calendar', label: 'Calendar' },
+    { id: 'cravings', label: 'Cravings' },
+    { id: 'emotions', label: 'Emotions' },
+    { id: 'health', label: 'Health' },
+    { id: 'insights', label: 'Insights' },
+    { id: 'learn', label: 'Learn ' },
+    { id: 'settings', label: 'Settings' }
+  ];
+
+  function LoginPage(props) {
+    var mState = useState('login'); var mode = mState[0], setMode = mState[1];
+    var uState = useState(''); var username = uState[0], setUsername = uState[1];
+    var pState = useState(''); var password = pState[0], setPassword = pState[1];
+    var cState = useState(''); var confirm = cState[0], setConfirm = cState[1];
+    var lState = useState(false); var loading = lState[0], setLoading = lState[1];
+    var eState = useState(''); var error = eState[0], setError = eState[1];
+
+    function submit() {
+      setError('');
+      if (!username.trim()) { setError('Enter username'); return; }
+      if (!password) { setError('Enter password'); return; }
+      if (mode === 'signup' && password !== confirm) { setError('Passwords don\'t match'); return; }
+      if (mode === 'signup' && password.length < 4) { setError('Min 4 chars'); return; }
+      setLoading(true);
+      api(mode === 'login' ? '/login' : '/signup', { method: 'POST', body: JSON.stringify({ username: username.trim(), password: password }) })
+      .then(function(r) {
+        localStorage.setItem('ft_userId', r.id); localStorage.setItem('ft_username', r.username);
+        props.onLogin(r.id, r.username, mode === 'signup');
+      }).catch(function(e) {
+        var msg = e.message; try { msg = JSON.parse(msg).error || msg; } catch(x) {}
+        setError(msg); setLoading(false);
+      });
+    }
+
+    return React.createElement('div', { className: 'auth-shell' },
+      React.createElement('div', { className: 'auth-header' }, React.createElement('h1', null, '🌿 FlowTrack')),
+      React.createElement('div', { className: 'login-tabs' },
+        React.createElement('button', { className: mode === 'login' ? 'active' : '', onClick: function() { setMode('login'); setError(''); } }, 'Log in'),
+        React.createElement('button', { className: mode === 'signup' ? 'active' : '', onClick: function() { setMode('signup'); setError(''); } }, 'Sign up')),
+      error ? React.createElement('div', { className: 'error-box' }, error) : null,
+      React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'Username'), React.createElement('input', { type: 'text', value: username, placeholder: 'e.g. bella', onChange: function(e) { setUsername(e.target.value); } })),
+      React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'Password'), React.createElement('input', { type: 'password', value: password, placeholder: mode === 'signup' ? 'Min 4 characters' : 'Your password', onChange: function(e) { setPassword(e.target.value); }, onKeyDown: function(e) { if (e.key === 'Enter' && mode === 'login') submit(); } })),
+      mode === 'signup' ? React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'Confirm Password'), React.createElement('input', { type: 'password', value: confirm, placeholder: 'Re-enter', onChange: function(e) { setConfirm(e.target.value); } })) : null,
+      React.createElement('button', { className: 'btn btn-block', onClick: submit, disabled: loading, style: { marginTop: 8 } }, loading ? 'Please wait...' : (mode === 'login' ? 'Log in' : 'Create account')));
+  }
+
+  function Onboarding(props) {
+    var sState = useState(0); var step = sState[0], setStep = sState[1];
+    var aState = useState(''); var age = aState[0], setAge = aState[1];
+    var lpState = useState(''); var lastPeriod = lpState[0], setLastPeriod = lpState[1];
+    var lpdState = useState(5); var lastDur = lpdState[0], setLastDur = lpdState[1];
+    var ckState = useState(true); var cycleKnown = ckState[0], setCycleKnown = ckState[1];
+    var clState = useState('28'); var cycleLength = clState[0], setCycleLength = clState[1];
+    var prevState = useState([]); var prevPeriods = prevState[0], setPrevPeriods = prevState[1];
+    var piState = useState(''); var prevInput = piState[0], setPrevInput = piState[1];
+    var pdiState = useState(5); var prevDurInput = pdiState[0], setPrevDurInput = pdiState[1];
+
+    function addPrev() {
+      if (!prevInput) return;
+      var exists = prevPeriods.some(function(p) { return p.startDate === prevInput; });
+      if (exists) return;
+      var updated = prevPeriods.concat([{ startDate: prevInput, duration: prevDurInput || 5 }]).sort(function(a, b) { return a.startDate.localeCompare(b.startDate); });
+      setPrevPeriods(updated); setPrevInput(''); setPrevDurInput(5);
+    }
+
+    function finish() {
+      if (!age) { alert('Enter age'); return; }
+      if (!lastPeriod) { alert('Enter last period start'); return; }
+      var finalCycle = cycleKnown ? (parseInt(cycleLength) || 28) : 28;
+      var allPeriods = prevPeriods.concat([{ startDate: lastPeriod, duration: lastDur || 5 }]).sort(function(a, b) { return a.startDate.localeCompare(b.startDate); });
+      var payload = { userId: props.userId, age: parseInt(age) || 0, goal: 'track', periodLength: lastDur || 5, cycleLength: finalCycle, periods: allPeriods };
+      api('/', { method: 'POST', body: JSON.stringify(payload) }).then(function() { props.onComplete(); }).catch(function(e) { alert('Error: ' + e.message); });
+    }
+
+    function renderCycleInput() {
+      if (cycleKnown) return React.createElement('div', { className: 'input-group' }, React.createElement('input', { type: 'number', value: cycleLength, placeholder: '28', onChange: function(e) { setCycleLength(e.target.value); } }));
+      return React.createElement('div', { style: { background: 'var(--card-bg)', padding: 14, borderRadius: 10, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 } }, 'No problem! We\'ll start with the average 28 days.');
+    }
+
+    var steps = [
+      React.createElement('div', { key: 0 }, React.createElement('h2', null, 'Your age?'), React.createElement('div', { className: 'input-group' }, React.createElement('input', { type: 'number', value: age, placeholder: '28', onChange: function(e) { setAge(e.target.value); } }))),
+      React.createElement('div', { key: 1 }, React.createElement('h2', null, 'Your most recent period'), React.createElement('div', { className: 'sub' }, 'When did it start, and how many days did it last?'), React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'Start date'), React.createElement('input', { type: 'date', value: lastPeriod, onChange: function(e) { setLastPeriod(e.target.value); }, max: getToday() })), React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'How many days did it last?'), React.createElement('div', { className: 'radio-group' }, [3,4,5,6,7].map(function(len) { return React.createElement('label', { key: len, className: lastDur === len ? 'selected' : '' }, React.createElement('input', { type: 'radio', checked: lastDur === len, onChange: function() { setLastDur(len); } }), len === 7 ? '7+ days' : len + ' days'); }), React.createElement('label', { className: lastDur === 0 ? 'selected' : '' }, React.createElement('input', { type: 'radio', checked: lastDur === 0, onChange: function() { setLastDur(0); } }), 'I don\'t know')))),
+      React.createElement('div', { key: 2 }, React.createElement('h2', null, 'How long is your cycle?'), React.createElement('div', { className: 'sub' }, 'Days from start of one period to start of the next'), React.createElement('div', { className: 'radio-group', style: { marginBottom: 12 } }, React.createElement('label', { className: cycleKnown ? 'selected' : '' }, React.createElement('input', { type: 'radio', checked: cycleKnown, onChange: function() { setCycleKnown(true); } }), 'I know it'), React.createElement('label', { className: !cycleKnown ? 'selected' : '' }, React.createElement('input', { type: 'radio', checked: !cycleKnown, onChange: function() { setCycleKnown(false); } }), 'I don\'t know')), renderCycleInput()),
+      React.createElement('div', { key: 3 }, React.createElement('h2', null, 'Previous periods'), React.createElement('div', { className: 'sub' }, 'Add 2-3 for much better predictions.'), React.createElement('div', { style: { display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' } }, React.createElement('input', { type: 'date', value: prevInput, onChange: function(e) { setPrevInput(e.target.value); }, style: { flex: 1, minWidth: 120 } }), React.createElement('input', { type: 'number', value: prevDurInput, placeholder: 'days', min: 1, max: 15, onChange: function(e) { setPrevDurInput(parseInt(e.target.value) || 5); }, style: { width: 80 } }), React.createElement('button', { className: 'btn', onClick: addPrev, disabled: !prevInput }, 'Add')), prevPeriods.length === 0 ? React.createElement('div', { style: { padding: 20, textAlign: 'center', color: 'var(--text-light)', fontSize: 13 } }, 'No previous periods added yet.') : prevPeriods.map(function(p) { return React.createElement('div', { key: p.startDate, className: 'period-row' }, React.createElement('span', null, formatDate(p.startDate) + ' · ' + p.duration + ' days'), React.createElement('button', { onClick: function() { setPrevPeriods(prevPeriods.filter(function(x) { return x.startDate !== p.startDate; })); } }, '✕')); }))
+    ];
+
+    return React.createElement('div', { className: 'auth-shell' },
+      React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 16 } }, React.createElement('h2', null, '🌿 Setup'), React.createElement('span', { style: { color: 'var(--text-light)' } }, (step+1) + ' / ' + steps.length)),
+      steps[step],
+      React.createElement('div', { style: { display: 'flex', gap: 10, marginTop: 20 } }, step > 0 ? React.createElement('button', { className: 'btn btn-outline', onClick: function() { setStep(step - 1); }, style: { flex: 1 } }, 'Back') : null, React.createElement('button', { className: 'btn', onClick: function() { if (step < steps.length - 1) setStep(step + 1); else finish(); }, style: { flex: 1 } }, step < steps.length - 1 ? 'Next' : 'Finish')));
+  }
+  function CravingsPage(props) {
+	    var dataState = useState([]); var cravings = dataState[0], setCravings = dataState[1];
+	    var textState = useState(''); var text = textState[0], setText = textState[1];
+	    var savingState = useState(false); var saving = savingState[0], setSaving = savingState[1];
+
+	    function reload() {
+	      api('/' + props.userId + '/cravings')
+	        .then(function(d) { setCravings(d || []); })
+	        .catch(function() { setCravings([]); });
+	    }
+
+	    useEffect(function() { reload(); }, [props.userId]);
+
+	    // ── SMART GUESSER LOGIC ──
+	    function guessCategory(input) {
+	      if (!input || typeof input !== 'string') return 'Other';
+	      var t = input.toLowerCase();
+	      var matches = {};
+
+	      var banks = {
+	        'Sweet': ['chocolate', 'cake', 'ice cream', 'candy', 'sweet', 'cookie', 'brownie', 'donut', 'doughnut', 'sugar', 'pastry', 'pie', 'muffin', 'cupcake', 'fruit', 'mango', 'banana', 'strawberry', 'caramel', 'fudge', 'toffee', 'pudding', 'custard', 'waffle', 'pancake', 'crepe', 'macaron', 'eclair', 'tart', 'cheesecake', 'tiramisu', 'payasam', 'palada', 'unniappam', 'nei appam', 'pazham pori', 'halwa', 'kheer', 'gulab jamun', 'rasgulla', 'rasmalai', 'jalebi', 'laddoo', 'barfi', 'kaju katli', 'peda', 'carrot halwa', 'kulfi', 'falooda', 'rabri', 'sandesh', 'mishti doi', 'ariselu', 'bobbatlu', 'garelu', 'jangiri', 'paramannam', 'kaja', 'soan papdi', 'badam halwa', 'sunnundalu', 'boondi', 'mysore pak', 'nutella', 'honey', 'jam', 'jelly', 'milkshake', 'smoothie'],
+	        'Salty': ['chips', 'crisps', 'fries', 'popcorn', 'pretzel', 'salt', 'peanuts', 'nuts', 'crackers', 'nachos', 'biscuit', 'cereal', 'bread', 'toast', 'bagel', 'sandwich', 'burger', 'hot dog', 'pizza', 'pasta', 'sushi', 'ramen', 'taco', 'burrito', 'olives', 'pickles', 'hummus', 'falafel', 'shawarma', 'kebab', 'puttu', 'kadala', 'pappadam', 'upperi', 'fish fry', 'samosa', 'kachori', 'pakora', 'vada', 'bhel puri', 'pani puri', 'golgappa', 'aloo tikki', 'pappu', 'vadiyalu', 'appadam', 'murukulu', 'punugulu', 'mirchi bajji'],
+	        'Spicy': ['spicy', 'hot', 'chilli', 'chili', 'curry', 'wings', 'jalapeno', 'pepper', 'noodles', 'sriracha', 'wasabi', 'ginger', 'garlic', 'masala', 'tikka masala', 'vindaloo', 'chettinad', 'kolhapuri', 'biryani', 'butter chicken', 'chicken tikka', 'chole', 'rajma', 'dal makhani', 'sambar', 'rasam', 'pav bhaji', 'chicken 65', 'chilli chicken', 'manchurian', 'schezwan', 'momos', 'spring rolls', 'beef fry', 'meen curry', 'fish curry', 'kadala curry', 'chicken stew', 'kappa', 'avial', 'thoran', 'pulihora', 'gongura', 'avakaya', 'natu kodi', 'ulavacharu'],
+	        'Cheesy': ['cheese', 'cheesy', 'mac and cheese', 'quesadilla', 'mozzarella', 'cheddar', 'brie', 'parmesan', 'feta', 'paneer', 'cheese naan', 'cheese paratha', 'cheese dosa', 'cheese sandwich', 'cheese maggi', 'cheese pasta', 'cheese balls', 'grilled cheese', 'cheeseburger'],
+	        'Sour': ['sour', 'tangy', 'lemon', 'lime', 'vinegar', 'tamarind', 'imli', 'pickle', 'achaar', 'citrus', 'grapefruit', 'kiwi', 'cranberry', 'khatta']
+	      };
+
+	      Object.keys(banks).forEach(function(category) {
+	        var words = banks[category];
+	        for (var i = 0; i < words.length; i++) {
+	          var regex = new RegExp('\\b' + words[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+	          if (regex.test(t)) {
+	            matches[category] = true;
+	            break; 
+	          }
+	        }
+	      });
+
+	      var result = Object.keys(matches);
+	      if (result.length === 0) return 'Other';
+	      result.sort();
+	      return result.join(', ');
+	    }
+
+	    var currentGuess = text.trim() ? guessCategory(text) : '—';
+
+	    function addCraving() {
+	      if (!text || !text.trim()) { alert('Please enter what you are craving'); return; }
+	      setSaving(true);
+	      
+	      var cleanText = text.trim();
+	      var finalCategory = guessCategory(cleanText);
+
+	      api('/' + props.userId + '/cravings', {
+	        method: 'POST',
+	        body: JSON.stringify({ text: cleanText, category: finalCategory, satisfied: false })
+	      }).then(function() { 
+	        setText(''); 
+	        reload(); 
+	        setSaving(false); 
+	      }).catch(function(e) { 
+	        alert('Save failed: ' + e.message); 
+	        setSaving(false); 
+	      });
+	    }
+
+	    function toggleSatisfied(id, currentStatus) {
+	      api('/' + props.userId + '/cravings/' + id, {
+	        method: 'PUT',
+	        body: JSON.stringify({ satisfied: !currentStatus })
+	      }).then(reload).catch(function(e) { alert(e.message); });
+	    }
+
+	    function deleteCraving(id) {
+	      if (!confirm('Delete this craving?')) return;
+	      api('/' + props.userId + '/cravings/' + id, { method: 'DELETE' })
+	        .then(reload).catch(function(e) { alert(e.message); });
+	    }
+
+	    // ── INSIGHTS: Full History ──
+	    var counts = {};
+	    cravings.forEach(function(c) { 
+	      var cat = c.category;
+	      if (!cat || cat === 'Other') { cat = guessCategory(c.text || ''); }
+	      counts[cat] = (counts[cat] || 0) + 1; 
+	    });
+	    
+	    var total = cravings.length;
+	    var sortedCats = Object.keys(counts).map(function(k) { return { cat: k, count: counts[k] }; }).sort(function(a, b) { return b.count - a.count; });
+	    var topCat = sortedCats.length > 0 ? sortedCats[0].cat : null;
+
+	    var insightContent = total === 0 ? 'Log a craving to see your patterns.' : 
+	      'You have logged ' + total + ' cravings. Your most common craving is ' + (topCat || 'unknown') + ' (logged ' + (topCat ? sortedCats[0].count : 0) + ' times).';
+
+	    // ── HISTORY: Recent Only (Last 30 Days) ──
+	    var thirtyDaysAgo = new Date();
+	    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+	    var thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
+
+	    var recentCravings = cravings.filter(function(c) {
+	      var d = c.createdAt || c.date || '';
+	      return d >= thirtyDaysAgoStr;
+	    });
+
+	    return React.createElement('div', null,
+	      React.createElement('h2', null, '🍕 Cravings'),
+	      React.createElement('div', { className: 'sub' }, 'Track what you crave and when.'),
+	      
+	      // Insights Box (Full Data)
+	      React.createElement('div', { className: 'mood-insights', style: { marginBottom: 24 } },
+	        React.createElement('div', { className: 'pattern-header' }, '💡 Craving Insight (All-Time)'),
+	        React.createElement('div', { className: 'pattern-sentence' }, insightContent),
+	        total > 0 ? React.createElement('div', { className: 'emotion-chart', style: { marginTop: 16 } },
+	          sortedCats.map(function(item) {
+	            var pct = Math.max(6, (item.count / sortedCats[0].count) * 100);
+	            return React.createElement('div', { key: item.cat, className: 'emotion-bar-row' },
+	              React.createElement('div', { className: 'emotion-bar-label' }, item.cat),
+	              React.createElement('div', { className: 'emotion-bar-track' }, React.createElement('div', { className: 'emotion-bar-fill', style: { width: pct + '%', background: '#f0a878' } })),
+	              React.createElement('div', { className: 'emotion-bar-count' }, item.count)
+	            );
+	          })
+	        ) : null
+	      ),
+
+	      // Add Form
+	      React.createElement('div', { style: { background: 'var(--card-bg)', padding: 16, borderRadius: 14, marginBottom: 24 } },
+	        React.createElement('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 12 } }, 'Log a new craving'),
+	        React.createElement('div', { className: 'input-group', style: { marginBottom: 8 } },
+	          React.createElement('input', { 
+	            type: 'text', 
+	            value: text, 
+	            placeholder: 'e.g. Spicy ramen or Payasam', 
+	            onChange: function(e) { setText(e.target.value); }, 
+	            onKeyDown: function(e) { if (e.key === 'Enter') addCraving(); } 
+	          })
+	        ),
+	        text.trim().length > 0 ? React.createElement('div', { style: { fontSize: 12, color: 'var(--text-light)', marginBottom: 12 } },
+	          'Detected category: ', 
+	          React.createElement('strong', { style: { color: 'var(--accent)' } }, currentGuess)
+	        ) : null,
+	        React.createElement('button', { className: 'btn', onClick: addCraving, disabled: saving }, saving ? 'Saving...' : 'Add Craving')
+	      ),
+
+	      // History List (Recent Only)
+	      React.createElement('h3', null, 'Recent History (Last 30 Days)'),
+	      recentCravings.length === 0 ? React.createElement('div', { style: { color: 'var(--text-light)', fontSize: 13 } }, 'No cravings logged in the last 30 days.') :
+	      recentCravings.slice().reverse().map(function(c) {
+	        var displayCategory = c.category;
+	        if (!displayCategory || displayCategory === 'Other') {
+	          displayCategory = guessCategory(c.text || '');
+	        }
+
+	        return React.createElement('div', { key: c.id, className: 'period-row', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+	          React.createElement('div', null,
+	            React.createElement('div', { style: { fontWeight: 500, textDecoration: c.satisfied ? 'line-through' : 'none', color: c.satisfied ? 'var(--text-light)' : 'var(--text)' } }, c.text),
+	            React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, 
+	              React.createElement('span', { style: { background: 'var(--pill-bg)', padding: '2px 6px', borderRadius: 4, marginRight: 6 } }, displayCategory), 
+	              ' · ' + formatDate(c.createdAt || c.date))
+	          ),
+	          React.createElement('div', { style: { display: 'flex', gap: 8 } },
+	            React.createElement('button', { onClick: function() { toggleSatisfied(c.id, c.satisfied); }, style: { background: 'none', border: 'none', cursor: 'pointer', fontSize: 16 } }, c.satisfied ? '✅' : '⬜'),
+	            React.createElement('button', { onClick: function() { deleteCraving(c.id); }, style: { background: 'none', border: 'none', color: '#cc8888', cursor: 'pointer', fontSize: 16 } }, '✕')
+	          )
+	        );
+	      })
+	    );
+	  }
+  
+  function EmotionBoard(props) {
+	    var dataState = useState([]); var emotions = dataState[0], setEmotions = dataState[1];
+	    var today = getToday();
+	    var editState = useState(today); var editDate = editState[0], setEditDate = editState[1];
+	    var periodState = useState(null); var periodData = periodState[0], setPeriodData = periodState[1];
+	    
+	    // Diary states
+	    var noteState = useState(''); var note = noteState[0], setNote = noteState[1];
+	    var noteSavingState = useState(false); var noteSaving = noteSavingState[0], setNoteSaving = noteSavingState[1];
+
+	    function reload() {
+	      api('/' + props.userId + '/emotions').then(function(d) {
+	        setEmotions(d || []);
+	      }).catch(function() { setEmotions([]); });
+	      api('/' + props.userId + '/periods').then(function(d) {
+	        setPeriodData(d);
+	      }).catch(function() { setPeriodData(null); });
+	    }
+
+	    useEffect(function() { reload(); }, [props.userId]);
+
+	    // Map date to a single emotion ID and its note
+	    var map = {};
+	    var noteMap = {};
+	    emotions.forEach(function(e) {
+	      map[e.date] = e.emotion || e; 
+	      if (e.note) noteMap[e.date] = e.note;
+	    });
+
+	    var editingEmotion = map[editDate] || null;
+	    
+	    // Load the note into the textarea when the date changes
+	    useEffect(function() {
+	      setNote(noteMap[editDate] || '');
+	    }, [editDate, emotions]);
+
+	    function pick(emotionId) {
+	      var currentlySelected = map[editDate];
+	      var newEmotion = currentlySelected === emotionId ? '' : emotionId;
+	      
+	      if (newEmotion === '') {
+	        api('/' + props.userId + '/emotions/' + editDate, { method: 'DELETE' })
+	          .then(reload).catch(function(e) { alert('Error: ' + e.message); });
+	      } else {
+	        api('/' + props.userId + '/emotions', { 
+	          method: 'POST', 
+	          body: JSON.stringify({ date: editDate, emotion: newEmotion, note: noteMap[editDate] || null }) 
+	        }).then(reload).catch(function(e) { alert(e.message); });
+	      }
+	    }
+
+	    function saveNote() {
+	      if (!editingEmotion && !note.trim()) return;
+	      setNoteSaving(true);
+	      
+	      // If they have an emotion but no note, we still save the emotion
+	      api('/' + props.userId + '/emotions', { 
+	        method: 'POST', 
+	        body: JSON.stringify({ 
+	          date: editDate, 
+	          emotion: editingEmotion || 'unknown', // fallback if they only wrote a note
+	          note: note.trim() || null 
+	        }) 
+	      }).then(function() { 
+	        setNoteSaving(false); 
+	        reload(); 
+	      }).catch(function(e) { 
+	        alert('Save failed: ' + e.message); 
+	        setNoteSaving(false); 
+	      });
+	    }
+
+	    // Build the last 14 days array
+	    var days = []; 
+	    for (var dj = 13; dj >= 0; dj--) days.push(addDays(today, -dj));
+
+	    // Count occurrences for insights
+	    var counts = {};
+	    Object.keys(map).forEach(function(d) {
+	      var id = map[d];
+	      if (id) counts[id] = (counts[id] || 0) + 1;
+	    });
+	    
+	    var total = Object.keys(map).length;
+	    var sortedCounts = Object.keys(counts)
+	      .map(function(k) { return { id: k, count: counts[k] }; })
+	      .sort(function(a, b) { return b.count - a.count; });
+
+	    // Phase Mood Counts mapping
+	    var phaseMoodCounts = { menstrual: {}, follicular: {}, ovulation: {}, luteal: {} };
+	    if (periodData && periodData.periodDays && periodData.periodDays.length > 0) {
+	      var actualStarts = deriveStarts(periodData.periodDays.slice().sort());
+	      var cycleLen = periodData.averageCycleLength || periodData.cycleLength || 28;
+	      var periodLen = periodData.averagePeriodDuration || periodData.periodLength || 5;
+	      
+	      emotions.forEach(function(e) {
+	        var id = e.emotion || e;
+	        var anchor = null;
+	        for (var k = actualStarts.length - 1; k >= 0; k--) {
+	          if (actualStarts[k] <= e.date) { anchor = actualStarts[k]; break; }
+	        }
+	        if (!anchor) return;
+	        var diff = daysBetween(e.date, anchor);
+	        var pos = diff % cycleLen; if (pos < 0) pos += cycleLen;
+	        var ovDay = cycleLen - 14;
+	        var phase;
+	        if (pos < periodLen) phase = 'menstrual';
+	        else if (pos < ovDay - 5) phase = 'follicular';
+	        else if (pos <= ovDay) phase = 'ovulation';
+	        else phase = 'luteal';
+	        
+	        phaseMoodCounts[phase][id] = (phaseMoodCounts[phase][id] || 0) + 1;
+	      });
+	    }
+
+	    function dominantPhaseForEmotion(emotionId) {
+	      var bestPhase = null, bestCount = 0;
+	      ['menstrual','follicular','ovulation','luteal'].forEach(function(phase) {
+	        var c = phaseMoodCounts[phase][emotionId] || 0;
+	        if (c > bestCount) { bestCount = c; bestPhase = phase; }
+	      });
+	      return { phase: bestPhase, count: bestCount };
+	    }
+
+	    // Build Insights Content
+	    var insightContent;
+	    if (total === 0) {
+	      insightContent = React.createElement('div', { style: { fontSize: 13, color: 'var(--text-light)', padding: '10px 0' } }, 'Log a few moods to see patterns here.');
+	    } else {
+	      var topEmotion = sortedCounts[0];
+	      var topEmInfo = getEmotion(topEmotion.id);
+	      var topPhaseInfo = dominantPhaseForEmotion(topEmotion.id);
+	      var topPhaseLabel = topPhaseInfo.phase ? PHASES[topPhaseInfo.phase].label.replace(' Phase','') : null;
+	      
+	      var sentence1 = 'You logged ' + topEmInfo.label.toLowerCase() + ' on ' + topEmotion.count + ' day' + (topEmotion.count === 1 ? '' : 's');
+	      if (topPhaseLabel && topPhaseInfo.count >= 2) { 
+	        sentence1 += ', with most occurrences during your ' + topPhaseLabel + ' phase.'; 
+	      } else { 
+	        sentence1 += '.'; 
+	      }
+
+	      var maxCount = sortedCounts[0].count;
+	      var chartRows = sortedCounts.map(function(item) {
+	        var em = getEmotion(item.id);
+	        var pct = Math.max(6, (item.count / maxCount) * 100);
+	        return React.createElement('div', { key: item.id, className: 'emotion-bar-row' },
+	          React.createElement('div', { className: 'emotion-bar-label' }, React.createElement('span', null, em.emoji), React.createElement('span', null, em.label)),
+	          React.createElement('div', { className: 'emotion-bar-track' }, React.createElement('div', { className: 'emotion-bar-fill bar-' + item.id, style: { width: pct + '%' } })),
+	          React.createElement('div', { className: 'emotion-bar-count' }, item.count));
+	      });
+
+	      insightContent = React.createElement('div', null,
+	        React.createElement('div', { className: 'pattern-header' }, React.createElement('span', null, '📊'), React.createElement('span', null, 'Mood breakdown')),
+	        React.createElement('div', { className: 'pattern-sentence' }, sentence1),
+	        React.createElement('div', { className: 'emotion-chart' }, chartRows));
+	    }
+
+	    return React.createElement('div', null,
+	      React.createElement('h2', null, 'Emotion board'), 
+	      React.createElement('div', { className: 'sub' }, 'Tap a day below to log or change your mood.'),
+	      
+	      React.createElement('div', { className: 'editing-banner' }, 
+	        React.createElement('span', null, isToday(editDate) ? '🖊️ Editing today · ' + formatDate(editDate) : '🖊️ Editing ' + formatDate(editDate)), 
+	        !isToday(editDate) ? React.createElement('button', { onClick: function() { setEditDate(today); } }, 'Back to today') : null
+	      ),
+	      
+	      // Emotion Picker Grid
+	      React.createElement('div', { 
+	        className: 'emotion-picker',
+	        style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '8px' } 
+	      }, EMOTIONS.map(function(em) { 
+	        return React.createElement('button', { 
+	          key: em.id, 
+	          className: editingEmotion === em.id ? 'selected' : '', 
+	          onClick: function() { pick(em.id); },
+	          style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '12px 6px', fontSize: '12px' }
+	        }, 
+	          React.createElement('span', { style: { fontSize: '20px' } }, em.emoji), 
+	          React.createElement('span', null, em.label)
+	        ); 
+	      })),
+
+	      // ── NEW: MOOD DIARY SECTION ──
+	      React.createElement('div', { style: { background: 'var(--card-bg)', padding: 16, borderRadius: 14, marginTop: 24, marginBottom: 24, border: '1px solid var(--border)' } },
+	        React.createElement('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 8 } }, '📝 Mood Diary'),
+	        React.createElement('div', { style: { fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 } }, 'Pour out your feelings for this day. What happened? Why do you feel this way?'),
+	        React.createElement('textarea', { 
+	          value: note, 
+	          onChange: function(e) { setNote(e.target.value); }, 
+	          placeholder: 'I felt really overwhelmed today because...', 
+	          style: { width: '100%', minHeight: 100, padding: 12, borderRadius: 10, border: '1.5px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, fontFamily: 'inherit', resize: 'vertical', marginBottom: 10 } 
+	        }),
+	        React.createElement('button', { className: 'btn', onClick: saveNote, disabled: noteSaving }, noteSaving ? 'Saving...' : 'Save Diary Entry')
+	      ),
+	      
+	      // Last 14 Days History
+	      React.createElement('h2', { style: { marginTop: 24 } }, 'Last 14 days'),
+	      React.createElement('div', { className: 'emotion-history' }, days.map(function(d) {
+	        var emId = map[d]; 
+	        var em = emId ? getEmotion(emId) : null; 
+	        var cls = 'e-day';
+	        if (emId) cls += ' has-emotion'; 
+	        if (isToday(d)) cls += ' today'; 
+	        if (d === editDate) cls += ' selected';
+	        
+	        return React.createElement('div', { 
+	          key: d, 
+	          className: cls, 
+	          title: formatDate(d), 
+	          onClick: function() { setEditDate(d); } 
+	        }, 
+	          React.createElement('span', { className: 'e-num' }, parseDate(d).getDate()), 
+	          em ? em.emoji : ''
+	        );
+	      })),
+
+	      // Show recent diary entries below the calendar
+	      React.createElement('div', { style: { marginTop: 24 } },
+	        React.createElement('h2', null, 'Recent Diary Entries'),
+	        Object.keys(noteMap).sort().reverse().slice(0, 5).map(function(d) {
+	          return React.createElement('div', { key: d, style: { background: 'var(--surface)', padding: 12, borderRadius: 10, marginBottom: 8, borderLeft: '3px solid var(--accent)' } },
+	            React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)', fontWeight: 600, marginBottom: 4 } }, formatDate(d)),
+	            React.createElement('div', { style: { fontSize: 13, color: 'var(--text)', lineHeight: 1.5 } }, noteMap[d])
+	          );
+	        })
+	      ),
+
+	      React.createElement('div', { className: 'mood-insights' }, insightContent)
+	    );
+	  }
+
+  // CALENDAR 
+
+  function CalendarPage(props) {
+    var dataState = useState(null); var data = dataState[0], setData = dataState[1];
+    var yState = useState(new Date().getFullYear()); var viewYear = yState[0], setViewYear = yState[1];
+    var mState = useState(new Date().getMonth()); var viewMonth = mState[0], setViewMonth = mState[1];
+
+    function reload() {
+      api('/' + props.userId + '/periods').then(function(d) { setData(d); }).catch(function() {
+        setData({ periodDays: [], periodLength: 5, cycleLength: 28, averageCycleLength: 28,
+                  averagePeriodDuration: 5, predictions: [], ranges: [], cycleCount: 0, confidence: 0 });
+      });
+    }
+
+    useEffect(function() { reload(); }, [props.userId]);
+
+    function toggleDay(date) {
+      if (!data) return;
+      var already = (data.periodDays || []).indexOf(date) >= 0;
+      var opts = already
+        ? { method: 'DELETE' }
+        : { method: 'POST', body: JSON.stringify({ date: date, duration: 1 }) };
+      var url = already
+        ? '/' + props.userId + '/periods/' + date
+        : '/' + props.userId + '/periods';
+      api(url, opts).then(reload).catch(function(e) { alert(e.message); });
+    }
+
+    function prevMonth() {
+      if (viewMonth === 0) { setViewYear(viewYear - 1); setViewMonth(11); }
+      else setViewMonth(viewMonth - 1);
+    }
+    function nextMonth() {
+      if (viewMonth === 11) { setViewYear(viewYear + 1); setViewMonth(0); }
+      else setViewMonth(viewMonth + 1);
+    }
+
+    if (!data) return React.createElement('div', { style: { padding: 20 } }, 'Loading...');
+
+    var pad = function(n) { return String(n).padStart(2, '0'); };
+    var firstDay = getFirstDayOfMonth(viewYear, viewMonth);
+    var daysInMonth = getMonthDays(viewYear, viewMonth);
+    var prevMonthDays = getMonthDays(viewYear, viewMonth - 1);
+    var cells = [];
+    var dayLabels = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+    var i, d, k;
+
+    for (i = 0; i < firstDay; i++) {
+      var day = prevMonthDays - firstDay + i + 1;
+      var mm = viewMonth - 1; var mo = mm < 0 ? 11 : mm; var yr = mm < 0 ? viewYear - 1 : viewYear;
+      cells.push({ date: yr + '-' + pad(mo+1) + '-' + pad(day), day: day, other: true });
+    }
+    for (d = 1; d <= daysInMonth; d++) {
+      cells.push({ date: viewYear + '-' + pad(viewMonth+1) + '-' + pad(d), day: d, other: false });
+    }
+    var rem = (7 - (cells.length % 7)) % 7;
+    for (k = 1; k <= rem; k++) {
+      var m2 = viewMonth + 1; var mo2 = m2 > 11 ? 0 : m2; var yr2 = m2 > 11 ? viewYear + 1 : viewYear;
+      cells.push({ date: yr2 + '-' + pad(mo2+1) + '-' + pad(k), day: k, other: true });
+    }
+
+    var actualDays = (data.periodDays || []).slice().sort();
+    var actualStarts = deriveStarts(actualDays);
+    var actualDaysSet = {}; actualDays.forEach(function(x) { actualDaysSet[x] = true; });
+    var actualStartsSet = {}; actualStarts.forEach(function(x) { actualStartsSet[x] = true; });
+
+    var cycleLen = data.averageCycleLength || data.cycleLength || 28;
+    var periodLen = data.averagePeriodDuration || data.periodLength || 5;
+
+    var predictedStartsSet = {}; var predictedDaysSet = {};
+    (data.predictions || []).forEach(function(pred) {
+      if (!pred || !pred.start || !pred.end) return;
+      if (actualDaysSet[pred.start]) return;
+      predictedStartsSet[pred.start] = true;
+      var cur = pred.start; var safety = 0;
+      while (cur <= pred.end && safety < 30) {
+        if (!actualDaysSet[cur]) predictedDaysSet[cur] = true;
+        cur = addDays(cur, 1);
+        safety++;
+      }
+    });
+
+    function phaseForDate(targetDate) {
+      if (actualStarts.length === 0) return null;
+      var anchor = null;
+      for (var j = actualStarts.length - 1; j >= 0; j--) {
+        if (actualStarts[j] <= targetDate) { anchor = actualStarts[j]; break; }
+      }
+      if (!anchor) return null;
+      var diff = daysBetween(targetDate, anchor);
+      var pos = ((diff % cycleLen) + cycleLen) % cycleLen;
+      var ovDay = cycleLen - 14;
+      if (pos < periodLen) return 'menstrual';
+      if (pos < ovDay - 5) return 'follicular';
+      if (pos <= ovDay) return 'ovulation';
+      return 'luteal';
+    }
+
+    function getClass(cell) {
+      if (cell.other) return 'day-cell other';
+      var cls = 'day-cell';
+      var todayMark = isToday(cell.date);
+
+      if (actualStartsSet[cell.date]) {
+        cls += ' actual-start';
+        if (todayMark) cls += ' today';
+        return cls;
+      }
+      if (actualDaysSet[cell.date]) {
+        cls += ' actual';
+        if (todayMark) cls += ' today';
+        return cls;
+      }
+      if (predictedStartsSet[cell.date]) {
+        cls += ' predicted-start';
+        if (todayMark) cls += ' today';
+        return cls;
+      }
+      if (predictedDaysSet[cell.date]) {
+        cls += ' predicted';
+        if (todayMark) cls += ' today';
+        return cls;
+      }
+      var phase = phaseForDate(cell.date);
+      if (phase && phase !== 'menstrual') cls += ' ' + phase;
+      if (todayMark) cls += ' today';
+      return cls;
+    }
+
+    var today = getToday();
+    var todayPhase = 'unknown';
+    if (actualStartsSet[today] || actualDaysSet[today]) todayPhase = 'menstrual';
+    else { var p = phaseForDate(today); if (p) todayPhase = p; }
+    var todayInfo = PHASES[todayPhase] || PHASES.unknown;
+    var dayInCycle = null;
+    if (actualStarts.length > 0) {
+      var anchorToday = null;
+      for (var jj = actualStarts.length - 1; jj >= 0; jj--) {
+        if (actualStarts[jj] <= today) { anchorToday = actualStarts[jj]; break; }
+      }
+      if (anchorToday) dayInCycle = daysBetween(today, anchorToday) + 1;
+    }
+
+    return React.createElement('div', null,
+      React.createElement('h2', null, 'Cycle calendar'),
+      React.createElement('div', { className: 'sub' }, 'Tap any date to log or remove a period day'),
+      React.createElement('div', { className: 'calendar-nav' },
+        React.createElement('button', { onClick: prevMonth }, '‹'),
+        React.createElement('span', { className: 'month-label' }, formatMonthYear(viewYear, viewMonth)),
+        React.createElement('button', { onClick: nextMonth }, '›')),
+      React.createElement('div', { className: 'calendar-grid' },
+        dayLabels.map(function(l) { return React.createElement('div', { key: l, className: 'day-label' }, l); }),
+        cells.map(function(cell, idx) {
+          return React.createElement('div', {
+            key: idx,
+            className: getClass(cell),
+            onClick: function() { if (!cell.other) toggleDay(cell.date); }
+          }, cell.day);
+        })),
+      React.createElement('div', { className: 'legend' },
+        React.createElement('span', null, React.createElement('span', { className: 'swatch actual-start' }), 'Period start'),
+        React.createElement('span', null, React.createElement('span', { className: 'swatch actual' }), 'Period day'),
+        React.createElement('span', null, React.createElement('span', { className: 'swatch predicted' }), 'Predicted'),
+        React.createElement('span', null, React.createElement('span', { className: 'swatch follicular' }), 'Follicular'),
+        React.createElement('span', null, React.createElement('span', { className: 'swatch ovulation' }), 'Ovulation'),
+        React.createElement('span', null, React.createElement('span', { className: 'swatch luteal' }), 'Luteal')),
+      React.createElement('div', { className: 'phase-panel ' + todayPhase },
+        React.createElement('div', { className: 'pp-header' },
+          React.createElement('div', { className: 'pp-phase' }, todayInfo.emoji + ' ' + todayInfo.label),
+          dayInCycle ? React.createElement('div', { className: 'pp-day' }, 'Day ' + dayInCycle) : null),
+        React.createElement('div', { className: 'pp-body' }, todayInfo.whatHappening),
+        React.createElement('div', { className: 'pp-section' },
+          React.createElement('div', { className: 'pp-section-title' }, 'How to care for yourself'),
+          React.createElement('ul', null, todayInfo.selfCare.map(function(tip, i2) {
+            return React.createElement('li', { key: i2 }, tip);
+          }))),
+        todayInfo.feelings ? React.createElement('div', { className: 'pp-section' },
+          React.createElement('div', { className: 'pp-section-title' }, 'You might feel'),
+          React.createElement('div', { className: 'pp-body' }, todayInfo.feelings)) : null));
+  }
+
+  function TodayPage(props) {
+	    var dataState = useState(null); var data = dataState[0], setData = dataState[1];
+
+	    useEffect(function() {
+	      api('/' + props.userId + '/periods').then(setData).catch(function() {
+	        setData({ predictions: [], averageCycleLength: 28, averagePeriodDuration: 5, confidence: 0, cycleCount: 0, ranges: [], periodDays: [] });
+	      });
+	    }, [props.userId]);
+
+	    if (!data) return React.createElement('div', { style: { padding: 20 } }, 'Loading...');
+
+	    var predictions = data.predictions || []; var avgCycle = data.averageCycleLength || data.cycleLength || 28; var avgDur = data.averagePeriodDuration || data.periodLength || 5;
+	    var confidence = data.confidence || 0; var cycles = data.cycleCount || 0; var actualDays = (data.periodDays || []).slice().sort();
+	    var today = getToday(); var actualStarts = deriveStarts(actualDays); var lastStart = actualStarts.length > 0 ? actualStarts[actualStarts.length - 1] : null;
+	    var todayPhase = 'unknown'; var dayInCycle = null;
+
+	    if (lastStart) {
+	      var anchor = null; var j;
+	      for (j = actualStarts.length - 1; j >= 0; j--) { if (actualStarts[j] <= today) { anchor = actualStarts[j]; break; } }
+	      if (anchor) {
+	        var diff = daysBetween(today, anchor); dayInCycle = diff + 1; var pos = diff % avgCycle; if (pos < 0) pos += avgCycle;
+	        var ovDay = avgCycle - 14; if (pos < avgDur) todayPhase = 'menstrual'; else if (pos < ovDay - 5) todayPhase = 'follicular'; else if (pos <= ovDay) todayPhase = 'ovulation'; else todayPhase = 'luteal';
+	      }
+	    }
+
+	    var info = PHASES[todayPhase] || PHASES.unknown; var phaseOrder = ['menstrual', 'follicular', 'ovulation', 'luteal']; var currentIdx = phaseOrder.indexOf(todayPhase);
+	    function renderList(items) { return React.createElement('ul', null, items.map(function(item, i) { return React.createElement('li', { key: i }, item); })); }
+
+	    return React.createElement('div', { className: 'today-grid' },
+	      React.createElement('div', { className: 'dash-banner ' + (todayPhase === 'unknown' ? '' : todayPhase) },
+	        React.createElement('div', { className: 'dash-banner-row' }, React.createElement('div', null, React.createElement('div', { className: 'dash-label' }, 'Current Phase'), React.createElement('div', { className: 'dash-phase' }, info.emoji + ' ' + info.label)), dayInCycle ? React.createElement('div', { className: 'dash-day' }, React.createElement('div', { className: 'dash-day-num' }, 'Day ' + dayInCycle), React.createElement('div', { className: 'dash-day-total' }, 'of ' + avgCycle)) : null),
+	        React.createElement('div', { className: 'dash-progress' }, phaseOrder.map(function(p, i) {
+	          var done = currentIdx > i; var current = currentIdx === i; var dot = done ? '✓' : (current ? '●' : '○'); var cls = 'dash-step'; if (done) cls += ' done'; if (current) cls += ' current';
+	          return React.createElement('div', { key: p, className: cls, title: p }, React.createElement('div', { className: 'dash-step-dot' }, dot), React.createElement('div', { className: 'dash-step-label' }, p.charAt(0).toUpperCase() + p.slice(1)));
+	        }))),
+	      React.createElement('div', { className: 'card' }, React.createElement('div', { className: 'sub' }, 'Upcoming'), React.createElement('div', { className: 'value' }, predictions.length > 0 ? 'Next period: ' + formatDate(predictions[0].start) : 'Log a period to see predictions'), React.createElement('div', { style: { fontSize: 12, color: 'var(--text-light)', marginTop: 4 } })),
+	      React.createElement('div', { className: 'card' }, React.createElement('div', { className: 'sub' }, 'Your averages'),
+	        React.createElement('div', { style: { display: 'flex', gap: 24, marginTop: 8 } },
+	          React.createElement('div', null, React.createElement('div', { style: { fontSize: 22, fontWeight: 700 } }, avgCycle), React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, 'day cycle')),
+	          React.createElement('div', null, React.createElement('div', { style: { fontSize: 22, fontWeight: 700 } }, avgDur), React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, 'day period')),
+	          predictions.length > 0 ? (function() { var daysUntil = daysBetween(predictions[0].start, today); return React.createElement('div', null, React.createElement('div', { style: { fontSize: 22, fontWeight: 700, color: daysUntil <= 3 ? '#d94b4b' : 'var(--text)' } }, daysUntil < 0 ? '—' : daysUntil), React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, daysUntil === 1 ? 'day until period' : 'days until period')); })() : null)),
+	      React.createElement('div', { className: 'dash-detail ' + info.color },
+	        React.createElement('div', { className: 'dash-block' }, React.createElement('div', { className: 'dash-block-title' }, '🔄 Typical changes'), React.createElement('div', { className: 'dash-block-body' }, info.typicalChanges)),
+	        info.symptoms.length > 0 ? React.createElement('div', { className: 'dash-block' }, React.createElement('div', { className: 'dash-block-title' }, '💭 Possible symptoms'), renderList(info.symptoms)) : null
+	      )
+	    );
+	  }
+  
+  function HealthPage(props) {
+	  var dataState = useState(null); var data = dataState[0], setData = dataState[1];
+	  var flowState = useState(''); var flow = flowState[0], setFlow = flowState[1];
+	  var painState = useState(''); var pain = painState[0], setPain = painState[1];
+	  var durState = useState(''); var duration = durState[0], setDuration = durState[1];
+	  var cycState = useState(''); var cycle = cycState[0], setCycle = cycState[1];
+	  var savingState = useState(false); var saving = savingState[0], setSaving = savingState[1];
+	  var onPeriodState = useState(false); var onPeriod = onPeriodState[0], setOnPeriod = onPeriodState[1];
+
+	  var dlEnergyState = useState(''); var dlEnergy = dlEnergyState[0], setDlEnergy = dlEnergyState[1];
+	  var dlSleepState = useState(''); var dlSleep = dlSleepState[0], setDlSleep = dlSleepState[1];
+	  var dlDischargeState = useState(''); var dlDischarge = dlDischargeState[0], setDlDischarge = dlDischargeState[1];
+	  var dlFlowState = useState(''); var dlFlow = dlFlowState[0], setDlFlow = dlFlowState[1];
+	  var dlSavingState = useState(false); var dlSaving = dlSavingState[0], setDlSaving = dlSavingState[1];
+
+	  var COMMON_SYMPTOMS = ['Cramps','Headache','Bloating','Fatigue','Back pain','Nausea','Tender breasts','Acne','Food cravings','Mood swings'];
+	  var symPicksState = useState({}); var symPicks = symPicksState[0], setSymPicks = symPicksState[1];
+	  var symSavingState = useState(false); var symSaving = symSavingState[0], setSymSaving = symSavingState[1];
+
+	  function checkPeriod() { api('/' + props.userId + '/periods').then(function(d) { var days = d.periodDays || []; setOnPeriod(days.indexOf(getToday()) >= 0); }).catch(function() { setOnPeriod(false); }); }
+	  function reload() {
+	    api('/' + props.userId + '/health-check').then(function(d) {
+	      setData(d);
+	      if (d.latestLog) {
+	        setFlow(d.latestLog.flow || '');
+	        setPain(d.latestLog.pain || '');
+	        setDuration(d.latestLog.periodDuration ? String(d.latestLog.periodDuration) : '');
+	        setCycle(d.latestLog.cycleLength ? String(d.latestLog.cycleLength) : '');
+	      }
+	    }).catch(function() { setData({ messages: [] }); });
+	    checkPeriod();
+	  }
+
+	  useEffect(function() { reload(); }, [props.userId]);
+
+	  function save() {
+	    setSaving(true);
+	    api('/' + props.userId + '/health-check', {
+	      method: 'POST',
+	      body: JSON.stringify({
+	        date: getToday(),
+	        flow: onPeriod ? flow : null,
+	        pain: onPeriod ? pain : null,
+	        periodDuration: (onPeriod && duration) ? parseInt(duration) : null,
+	        cycleLength: (onPeriod && cycle) ? parseInt(cycle) : null,
+	        symptoms: null
+	      })
+	    }).then(function() { alert('✅ Saved'); reload(); })
+	      .catch(function(e) { alert('Error: ' + e.message); })
+	      .then(function() { setSaving(false); });
+	  }
+
+	  function saveDailyLog() {
+	    setDlSaving(true);
+	    api('/' + props.userId + '/daily-logs', {
+	      method: 'POST',
+	      body: JSON.stringify({
+	        date: getToday(),
+	        mood: null,
+	        energy: dlEnergy || null,
+	        sleep: dlSleep || null,
+	        discharge: dlDischarge || null,
+	        flow: dlFlow || null
+	      })
+	    }).then(function() { alert('✅ Daily log saved'); setDlSaving(false); })
+	      .catch(function(e) { alert('Error: ' + e.message); setDlSaving(false); });
+	  }
+
+	  function toggleSymptom(name) {
+	    var next = Object.assign({}, symPicks); next[name] = !next[name]; setSymPicks(next);
+	  }
+
+	  function saveSymptoms() {
+	    var picked = Object.keys(symPicks).filter(function(k){ return symPicks[k]; });
+	    if (picked.length === 0) { alert('Pick at least one symptom'); return; }
+	    setSymSaving(true);
+	    var date = getToday();
+	    var payload = picked.map(function(name) { return { date: date, symptomName: name }; });
+	    api('/' + props.userId + '/symptoms', { method: 'POST', body: JSON.stringify(payload) })
+	      .then(function() { alert('✅ Symptoms saved'); setSymPicks({}); setSymSaving(false); })
+	      .catch(function(e) { alert('Error: ' + e.message); setSymSaving(false); });
+	  }
+
+	  var flowOptions = ['Light','Medium','Heavy'];
+	  var painOptions = ['None','Mild','Moderate','Severe'];
+	  var energyOptions = ['high','medium','low'];
+	  var sleepOptions = ['good','okay','poor'];
+	  var dischargeOptions = ['none','sticky','creamy','watery','egg-white'];
+	  var flowLogOptions = ['none','light','medium','heavy'];
+
+	  function renderPick(label, options, value, setValue) {
+	    return React.createElement('div', { className: 'input-group' },
+	      React.createElement('label', null, label),
+	      React.createElement('div', { className: 'radio-group' },
+	        options.map(function(o) {
+	          return React.createElement('label', {
+	            key: o,
+	            className: value === o ? 'selected' : ''
+	          },
+	            React.createElement('input', {
+	              type: 'radio',
+	              checked: value === o,
+	              onChange: function() { setValue(o); }
+	            }),
+	            o);
+	        })));
+	  }
+
+	  if (!data) return React.createElement('div', { style: { padding: 20 } }, 'Loading...');
+
+	  var periodBanner = onPeriod
+	    ? React.createElement('div', { style: { background: '#fdeaea', border: '1px solid #f5a0a0', borderRadius: 12, padding: '10px 14px', marginBottom: 14, fontSize: 13, color: '#7a2626', display: 'flex', alignItems: 'center', gap: 8 } },
+	        React.createElement('span', { style: { fontSize: 16 } }, '🩸'),
+	        React.createElement('div', null,
+	          React.createElement('div', { style: { fontWeight: 600 } }, 'You\'re on your period today'),
+	          React.createElement('div', { style: { fontSize: 12, color: '#a06060', marginTop: 2 } }, 'Log your flow and pain level')))
+	    : React.createElement('div', { style: { background: '#e8f5e9', border: '1px solid #b9e0b9', borderRadius: 12, padding: '10px 14px', marginBottom: 14, fontSize: 13, color: '#2e6e2e', display: 'flex', alignItems: 'center', gap: 8 } },
+	        React.createElement('span', { style: { fontSize: 16 } }, '🌿'),
+	        React.createElement('div', null,
+	          React.createElement('div', { style: { fontWeight: 600 } }, 'Not on your period today'),
+	          React.createElement('div', { style: { fontSize: 12, color: '#4a8a4a', marginTop: 2 } }, 'Period-related options are hidden — daily log and symptoms below are still available')));
+
+	  // Form fields — only shown when on period
+	  var formFields = [];
+	  if (onPeriod) {
+	    formFields.push(renderPick('Flow today', flowOptions, flow, setFlow));
+	    formFields.push(renderPick('Pain level', painOptions, pain, setPain));
+	    formFields.push(React.createElement('div', { key: 'dur', className: 'input-group' },
+	      React.createElement('label', null, 'Period duration so far (days)'),
+	      React.createElement('input', { type: 'number', value: duration, placeholder: 'e.g. 5', min: 1, max: 15, onChange: function(e) { setDuration(e.target.value); } })));
+	    formFields.push(React.createElement('div', { key: 'cyc', className: 'input-group' },
+	      React.createElement('label', null, 'Expected cycle length (days)'),
+	      React.createElement('input', { type: 'number', value: cycle, placeholder: 'e.g. 28', min: 18, max: 45, onChange: function(e) { setCycle(e.target.value); } })));
+	  }
+
+	  // Check-in card — only render when on period
+	  var checkInCard = onPeriod
+	    ? React.createElement('div', { style: { background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 14, padding: 16 } },
+	        React.createElement('div', { style: { fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-light)', fontWeight: 600, marginBottom: 12 } }, '📝 Log today'),
+	        formFields,
+	        React.createElement('button', { className: 'btn btn-block', onClick: save, disabled: saving, style: { marginTop: 8 } },
+	          saving ? 'Saving...' : '💾 Save check-in'))
+	    : null;
+
+	  return React.createElement('div', { className: 'health-grid' },
+	    React.createElement('div', { className: 'health-summary' },
+	      React.createElement('h2', null, '🩺 Cycle Health Check'),
+	      React.createElement('div', { className: 'sub' }, 'Compare your recent cycles with your usual pattern.'),
+	      periodBanner),
+
+	    React.createElement('div', { style: { background: 'var(--card-bg)', borderRadius: 14, padding: 16 } },
+	      React.createElement('div', { style: { fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-light)', fontWeight: 600, marginBottom: 10 } }, '📊 Your cycle check'),
+	      data.messages && data.messages.length > 0 ?
+	        data.messages.map(function(msg, i) {
+	          var bg, color, icon;
+	          if (msg.type === 'warn') { bg = '#fff3cd'; color = '#7a5a00'; icon = '⚠️'; }
+	          else if (msg.type === 'ok') { bg = '#e8f5e9'; color = '#2e6e2e'; icon = '✅'; }
+	          else { bg = '#e3f2fd'; color = '#0d47a1'; icon = '💡'; }
+	          return React.createElement('div', {
+	            key: i,
+	            style: { background: bg, color: color, padding: '10px 14px', borderRadius: 10, marginBottom: 8, fontSize: 13, lineHeight: 1.5 }
+	          },
+	            React.createElement('div', { style: { fontWeight: 600, marginBottom: 2 } }, icon + ' ' + msg.title),
+	            React.createElement('div', null, msg.text));
+	        })
+	        : React.createElement('div', { style: { fontSize: 13, color: 'var(--text-muted)' } }, 'No data yet — log some cycles to see insights.'),
+	      data.avgPeriodDuration > 0 ? React.createElement('div', { style: { display: 'flex', gap: 10, marginTop: 12 } },
+	        React.createElement('div', { style: { flex: 1, background: 'var(--surface)', padding: 10, borderRadius: 10, textAlign: 'center' } },
+	          React.createElement('div', { style: { fontSize: 18, fontWeight: 700 } }, data.avgPeriodDuration.toFixed(1)),
+	          React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, 'Avg period')),
+	        React.createElement('div', { style: { flex: 1, background: 'var(--surface)', padding: 10, borderRadius: 10, textAlign: 'center' } },
+	          React.createElement('div', { style: { fontSize: 18, fontWeight: 700 } }, data.avgCycleLength.toFixed(1)),
+	          React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, 'Avg cycle')),
+	        React.createElement('div', { style: { flex: 1, background: 'var(--surface)', padding: 10, borderRadius: 10, textAlign: 'center' } },
+	          React.createElement('div', { style: { fontSize: 18, fontWeight: 700 } }, data.currentDuration || '—'),
+	          React.createElement('div', { style: { fontSize: 11, color: 'var(--text-light)' } }, 'Latest period'))) : null),
+
+	    checkInCard,
+
+	    // Daily log — always shown
+	    React.createElement('div', { style: { background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 14, padding: 16, gridColumn: '1 / -1' } },
+	      React.createElement('div', { style: { fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-light)', fontWeight: 600, marginBottom: 12 } }, '📔 Daily log (energy, sleep)'),
+	      renderPick('Energy', energyOptions, dlEnergy, setDlEnergy),
+	      renderPick('Sleep quality', sleepOptions, dlSleep, setDlSleep),
+	      renderPick('Discharge', dischargeOptions, dlDischarge, setDlDischarge),
+	      renderPick('Flow (if any)', flowLogOptions, dlFlow, setDlFlow),
+	      React.createElement('button', { className: 'btn btn-block', onClick: saveDailyLog, disabled: dlSaving, style: { marginTop: 8 } },
+	        dlSaving ? 'Saving...' : '📔 Save daily log')),
+
+	    // Today's symptoms — always shown
+	    React.createElement('div', { style: { background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 14, padding: 16, gridColumn: '1 / -1' } },
+	      React.createElement('div', { style: { fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-light)', fontWeight: 600, marginBottom: 12 } }, '🔖 Today\'s symptoms'),
+	      React.createElement('div', { className: 'radio-group', style: { marginBottom: 12 } },
+	        COMMON_SYMPTOMS.map(function(name) {
+	          return React.createElement('label', {
+	            key: name,
+	            className: symPicks[name] ? 'selected' : '',
+	            onClick: function(e) { e.preventDefault(); toggleSymptom(name); }
+	          },
+	            React.createElement('input', {
+	              type: 'checkbox',
+	              checked: !!symPicks[name],
+	              onChange: function() { toggleSymptom(name); }
+	            }),
+	            name);
+	        })),
+	      React.createElement('button', { className: 'btn btn-block', onClick: saveSymptoms, disabled: symSaving, style: { marginTop: 8 } },
+	        symSaving ? 'Saving...' : '🔖 Save symptoms'))
+	  );
+	}
+  function guessCategory(input) {
+      if (!input) return 'Other';
+      var t = input.toLowerCase();
+      var matches = {};
+
+      // ── COMBINATION SPECIFIC WORDS ──
+      // Words that imply BOTH categories at once
+      var comboSweetSpicy = ['sweet and spicy', 'sweet & spicy', 'hot honey', 'mango habanero', 'spicy honey', 'honey chilli', 'honey chili', 'schezwan', 'kung pao'];
+      var comboSweetSour = ['sweet and sour', 'sweet & sour', 'agrodolce', 'sweet and tangy', 'amchoor', 'tamarind', 'imli', 'puli', 'khatta', 'meetha'];
+      var comboSaltySpicy = ['salt and pepper', 'salted chilli', 'peri peri', 'masala chips', 'spicy chips'];
+      var comboSweetSalty = ['salted caramel', 'sea salt chocolate', 'salted chocolate', 'sweet and salty', 'kaya upperi', 'sharkara upperi'];
+
+      // ── 1. KERALA ──
+      var keralaSweet = ['payasam', 'palada', 'ada pradhaman', 'parippu payasam', 'unniappam', 'nei appam', 'banana chips', 'ethakka appam', 'pazham pori', 'kuzhalappam', 'achappam', 'halwa', 'black halwa', 'karutha halwa', 'elaneer pudding', 'tender coconut pudding', 'semiya payasam'];
+      var keralaSalty = ['puttu', 'kadala', 'pappadam', 'upperi', 'prawns', 'meen pollichathu', 'fish fry', 'karimeen', 'kallumakkaya', 'mussels', 'koonthal', 'idiyappam'];
+      var keralaSpicy = ['meen curry', 'fish curry', 'kadala curry', 'chicken stew', 'beef fry', 'kerala beef', 'beef ularthiyathu', 'chicken ularthiyathu', 'duck roast', 'kappa', 'kanji', 'thorran', 'thoran', 'avial', 'sambar', 'rasam', 'manga curry', 'mango curry', 'injipuli', 'chamanthi', 'chammanthi', 'theeyal', 'olan', 'erissery', 'pachadi', 'kalan', 'kurukku', 'mezhukkupuratti'];
+      var keralaCheesy = ['cheese dosa', 'cheese puttu', 'cheese appam'];
+
+      // ── 2. ANDHRA ──
+      var andhraSweet = ['ariselu', 'bobbatlu', 'bobbattu', 'purnam', 'garelu', 'poornam', 'laddoo', 'laddu', 'jangiri', 'jalebi', 'payasam', 'paramannam', 'gulab jamun', 'kaja', 'soan papdi', 'badam halwa', 'sunnundalu', 'nuvvula undalu', 'ravva laddu', 'boondi', 'mysore pak'];
+      var andhraSalty = ['pappu', 'vadiyalu', 'vadiyam', 'appadam', 'papad', 'murukulu', 'janthikalu', 'chekkalu', 'pappu chekkalu', 'bajji', 'punugulu', 'mysore bajji', 'mirchi bajji', 'puri', 'dosa', 'idli', 'vada', 'upma', 'pesarattu'];
+      var andhraSpicy = ['pulihora', 'puliyogare', 'gongura pachadi', 'gongura pappu', 'gongura mamsam', 'gongura chicken', 'avakaya', 'mango pickle', 'andhra chicken curry', 'kodi vepudu', 'chicken vepudu', 'mutton vepudu', 'royyala vepudu', 'prawns vepudu', 'fish pulusu', 'chepala pulusu', 'natu kodi', 'ulavacharu', 'pappu charu', 'sambar', 'rasam', 'miriyala charu', 'tamarind rice', 'lemon rice', 'curd rice', 'tomato pachadi', 'dosakaya pachadi', 'chintakaya pachadi', 'kandi podi', 'karam podi', 'idli podi', 'ulli karam', 'kakarakaya', 'karela', 'brinjal curry', 'vankaya', 'bendakaya', 'dondakaya', 'beerakaya', 'potlakaya', 'chikkudukaya', 'gummadikaya', 'sorakaya'];
+      var andhraCheesy = ['cheese dosa', 'cheese bajji'];
+
+      // ── 3. INDIAN ──
+      var indianSweet = ['gulab jamun', 'rasgulla', 'rasmalai', 'jalebi', 'laddoo', 'barfi', 'kaju katli', 'soan papdi', 'peda', 'halwa', 'carrot halwa', 'gajar halwa', 'moong dal halwa', 'kheer', 'payasam', 'kulfi', 'falooda', 'rabri', 'chum chum', 'sandesh', 'mishti doi', 'imarti', 'malpua'];
+      var indianSalty = ['samosa', 'kachori', 'pakora', 'bhajji', 'vada', 'medu vada', 'dahi vada', 'papdi', 'sev', 'namkeen', 'bhujia', 'mixture', 'chivda', 'poha', 'churmuri', 'bhel puri', 'sev puri', 'pani puri', 'golgappa', 'dahi puri', 'masala puri', 'aloo tikki', 'chana chaat', 'samosa chaat'];
+      var indianSpicy = ['biryani', 'hyderabadi biryani', 'chicken biryani', 'mutton biryani', 'veg biryani', 'pulao', 'tandoori chicken', 'butter chicken', 'chicken tikka', 'chicken tikka masala', 'paneer tikka', 'paneer butter masala', 'palak paneer', 'chole', 'chana masala', 'rajma', 'dal makhani', 'dal tadka', 'dal fry', 'sambar', 'rasam', 'curry', 'korma', 'vindaloo', 'madras curry', 'chettinad', 'chettinad chicken', 'andhra chicken', 'kolhapuri', 'pav bhaji', 'misal pav', 'vada pav', 'chole bhature', 'puri bhaji', 'aloo paratha', 'gobi paratha', 'paneer paratha', 'mooli paratha', 'chole kulche', 'amritsari kulcha', 'rajma chawal', 'kadhi chawal', 'chicken 65', 'gobi 65', 'paneer 65', 'chilli chicken', 'chilli paneer', 'manchurian', 'gobi manchurian', 'veg manchurian', 'chicken manchurian', 'noodles', 'hakka noodles', 'chow mein', 'fried rice', 'schezwan fried rice', 'schezwan noodles', 'momos', 'momo', 'dumplings', 'spring rolls', 'chilli potatoes', 'honey chilli potato'];
+      var indianCheesy = ['paneer', 'paneer tikka', 'palak paneer', 'shahi paneer', 'kadai paneer', 'paneer bhurji', 'cheese naan', 'cheese paratha', 'cheese dosa', 'cheese uttapam', 'cheese sandwich', 'cheese toast', 'cheese maggi', 'cheese pasta', 'cheese macaroni', 'cheese balls', 'cheese pakoda', 'cheese cutlet', 'cheese omelette'];
+
+      // ── 4. GLOBAL ──
+      var globalSweet = ['chocolate', 'cake', 'ice cream', 'candy', 'sweet', 'cookie', 'brownie', 'donut', 'doughnut', 'sugar', 'pastry', 'pie', 'muffin', 'cupcake', 'fruit', 'mango', 'banana', 'strawberry', 'caramel', 'fudge', 'toffee', 'pudding', 'custard', 'waffle', 'pancake', 'crepe', 'macaron', 'eclair', 'tart', 'cheesecake', 'tiramisu', 'blondie', 'scone', 'croissant', 'cinnamon roll', 'danish', 'churro', 'gelato', 'sorbet', 'frozen yogurt', 'milkshake', 'smoothie', 'hot chocolate', 'nutella', 'peanut butter', 'honey', 'maple syrup', 'jam', 'jelly', 'marmalade', 'compote', 'fruit salad', 'fruit chaat'];
+      var globalSalty = ['chips', 'crisps', 'fries', 'popcorn', 'pretzel', 'salt', 'peanuts', 'nuts', 'crackers', 'nachos', 'biscuit', 'cereal', 'bread', 'toast', 'bagel', 'sandwich', 'burger', 'hot dog', 'pizza', 'pasta', 'spaghetti', 'macaroni', 'lasagna', 'ravioli', 'gnocchi', 'risotto', 'sushi', 'sashimi', 'tempura', 'ramen', 'udon', 'soba', 'pho', 'pad thai', 'fried rice', 'spring roll', 'dumpling', 'momo', 'gyoza', 'wonton', 'dim sum', 'bao', 'bun', 'taco', 'burrito', 'quesadilla', 'enchilada', 'fajita', 'tamale', 'guacamole', 'salsa', 'hummus', 'pita', 'falafel', 'shawarma', 'kebab', 'gyro', 'souvlaki', 'tzatziki', 'olives', 'pickles', 'sauerkraut', 'kimchi', 'miso', 'seaweed', 'nori', 'edamame', 'tofu', 'tempeh', 'seitan'];
+      var globalSpicy = ['spicy', 'hot', 'chilli', 'chili', 'curry', 'wings', 'ramen', 'taco', 'burrito', 'salsa', 'jalapeno', 'pepper', 'noodles', 'buffalo wings', 'hot wings', 'nashville hot', 'sriracha', 'tabasco', 'habanero', 'ghost pepper', 'carolina reaper', 'wasabi', 'horseradish', 'ginger', 'garlic', 'onion', 'paprika', 'cayenne', 'chilli powder', 'chili powder', 'garam masala', 'curry powder', 'masala', 'tikka masala', 'vindaloo', 'madras', 'chettinad', 'andhra', 'kolhapuri', 'kashmiri', 'makhani', 'korma', 'rogan josh', 'dhansak', 'balti', 'jalfrezi', 'dupiaza', 'pathia', 'phall', 'ceylon', 'malabar', 'goan'];
+      var globalCheesy = ['cheese', 'cheesy', 'pizza', 'mac and cheese', 'quesadilla', 'mozzarella', 'cheddar', 'brie', 'parmesan', 'gouda', 'swiss', 'feta', 'goat cheese', 'blue cheese', 'camembert', 'provolone', 'pepper jack', 'monterey jack', 'colby', 'havarti', 'muenster', 'gruyere', 'emmental', 'manchego', 'pecorino', 'ricotta', 'mascarpone', 'cream cheese', 'cottage cheese', 'paneer', 'halloumi', 'cheese sauce', 'cheese dip', 'cheese fondue', 'cheese platter', 'cheese board', 'grilled cheese', 'cheese toastie', 'cheese sandwich', 'cheese burger', 'cheeseburger', 'cheese pizza', 'cheese naan', 'cheese paratha', 'cheese dosa', 'cheese uttapam', 'cheese omelette', 'cheese maggi', 'cheese pasta', 'cheese macaroni', 'cheese balls', 'cheese pakoda', 'cheese cutlet'];
+
+      // Combine all into master arrays
+      var sweetWords = keralaSweet.concat(andhraSweet, indianSweet, globalSweet);
+      var saltyWords = keralaSalty.concat(andhraSalty, indianSalty, globalSalty);
+      var spicyWords = keralaSpicy.concat(andhraSpicy, indianSpicy, globalSpicy);
+      var cheesyWords = keralaCheesy.concat(andhraCheesy, indianCheesy, globalCheesy);
+
+      // Helper to check arrays and add to matches
+      function check(words, category) {
+        for (var i = 0; i < words.length; i++) {
+          if (t.indexOf(words[i]) !== -1) { matches[category] = true; return; }
+        }
+      }
+
+      // Check combos first (these trigger multiple categories)
+      for (var i = 0; i < comboSweetSpicy.length; i++) {
+        if (t.indexOf(comboSweetSpicy[i]) !== -1) { matches['Sweet'] = true; matches['Spicy'] = true; }
+      }
+      for (var i = 0; i < comboSweetSour.length; i++) {
+        if (t.indexOf(comboSweetSour[i]) !== -1) { matches['Sweet'] = true; matches['Sour'] = true; }
+      }
+      for (var i = 0; i < comboSaltySpicy.length; i++) {
+        if (t.indexOf(comboSaltySpicy[i]) !== -1) { matches['Salty'] = true; matches['Spicy'] = true; }
+      }
+      for (var i = 0; i < comboSweetSalty.length; i++) {
+        if (t.indexOf(comboSweetSalty[i]) !== -1) { matches['Sweet'] = true; matches['Salty'] = true; }
+      }
+
+      // Check base categories
+      check(sweetWords, 'Sweet');
+      check(saltyWords, 'Salty');
+      check(spicyWords, 'Spicy');
+      check(cheesyWords, 'Cheesy');
+
+      // Handle Sour specifically since we didn't have a huge list
+      var sourWords = ['sour', 'tangy', 'lemon', 'lime', 'vinegar', 'tamarind', 'imli', 'amchoor', 'pickle', 'achaar', 'acharu', 'citrus', 'grapefruit', 'kiwi', 'cranberry', 'pomegranate', 'khatta'];
+      check(sourWords, 'Sour');
+
+      var result = Object.keys(matches);
+      if (result.length === 0) return 'Other';
+      
+      // Sort alphabetically so it displays nicely (e.g. "Spicy, Sweet")
+      result.sort();
+      return result.join(', ');
+    }
+  // ═══ INSIGHTS — prototype-style dashboard ═══
+  function InsightsPage(props) {
+    var sPeriods = useState(null); var periods = sPeriods[0], setPeriods = sPeriods[1];
+
+    useEffect(function() {
+      api('/' + props.userId + '/periods').then(setPeriods).catch(function() {
+        setPeriods({ periodDays: [], ranges: [], cycleLengths: [],
+                     averageCycleLength: 28, averagePeriodDuration: 5,
+                     cycleCount: 0, confidence: 0, predictions: [] });
+      });
+    }, [props.userId]);
+
+    if (!periods) return React.createElement('div', { style: { padding: 20 } }, 'Loading...');
+
+    var ranges = periods.ranges || [];
+    var cycles = [];
+    for (var i = 1; i < ranges.length; i++) {
+      var len = daysBetween(ranges[i].start, ranges[i-1].start);
+      if (len > 0) {
+        cycles.push({ label: String(i), length: len, start: ranges[i-1].start, end: ranges[i].start });
+      }
+    }
+
+    var nums = cycles.map(function(c) { return c.length; });
+    var avg = nums.length ? nums.reduce(function(a, b) { return a + b; }, 0) / nums.length : 0;
+    var min = nums.length ? Math.min.apply(null, nums) : 0;
+    var max = nums.length ? Math.max.apply(null, nums) : 0;
+
+    var latestText;
+    var comparisonRows = [];
+    if (cycles.length >= 2) {
+      var prev = nums[nums.length - 2];
+      var last = nums[nums.length - 1];
+      var diff = last - prev;
+      latestText = diff === 0
+        ? 'Your latest cycle was the same length as your previous cycle.'
+        : 'Your latest cycle was ' + Math.abs(diff) + ' day' +
+          (Math.abs(diff) === 1 ? '' : 's') + ' ' +
+          (diff > 0 ? 'longer' : 'shorter') + ' than your previous cycle.';
+      comparisonRows = [
+        { label: 'Previous cycle', value: prev + ' days' },
+        { label: 'Latest cycle', value: last + ' days' },
+        { label: 'Difference', value: diff === 0
+            ? 'No change'
+            : Math.abs(diff) + ' day' + (Math.abs(diff) === 1 ? '' : 's') + ' ' +
+              (diff > 0 ? 'longer' : 'shorter') }
+      ];
+    } else if (cycles.length === 1) {
+      latestText = 'Record another cycle to compare it with your previous cycle.';
+    } else {
+      latestText = 'Log your period to start seeing cycle insights.';
+    }
+
+    var nextText = 'Your next period prediction can appear here when enough history is available.';
+    if (periods.predictions && periods.predictions.length > 0) {
+      nextText = 'Next period predicted around ' + formatDate(periods.predictions[0].start) + '.';
+    }
+
+    var lo, hi, range, ticks;
+    if (nums.length) {
+      lo = Math.max(0, Math.floor((min - 4) / 5) * 5);
+      hi = Math.ceil((max + 3) / 5) * 5;
+      range = Math.max(1, hi - lo);
+      ticks = [hi, hi - range * 0.25, hi - range * 0.5, hi - range * 0.75, lo].map(Math.round);
+    } else {
+      lo = 0; hi = 5; range = 5; ticks = [5, 4, 3, 2, 0];
+    }
+
+    var note = nums.length
+      ? 'Your recorded cycle lengths range from ' + min + ' to ' + max + ' days' +
+        (max > min ? ', a difference of ' + (max - min) + ' days' : '') +
+        '. This describes your records, not a health diagnosis.'
+      : 'Log cycle dates to see your history.';
+
+    var patternsContent;
+    if (cycles.length === 0) {
+      patternsContent = React.createElement('p', { className: 'ins-empty' },
+        'Log at least one cycle to see patterns here.');
+    } else {
+      patternsContent = React.createElement('div', null,
+        React.createElement('div', { className: 'ins-insight' },
+          React.createElement('div', { className: 'ins-iicon' }, '🌷'),
+          React.createElement('div', null,
+            React.createElement('h3', null, 'Cycle pattern'),
+            React.createElement('p', null,
+              'Your ' + nums.length + ' recorded cycle' +
+              (nums.length === 1 ? '' : 's') + ' range from ' +
+              min + ' to ' + max + ' days.'))));
+    }
+
+    var comparisonContent = comparisonRows.length
+      ? React.createElement('div', null, comparisonRows.map(function(r, idx) {
+          return React.createElement('div', { key: idx, className: 'ins-row' },
+            React.createElement('span', null, r.label),
+            React.createElement('strong', null, r.value));
+        }))
+      : React.createElement('p', { className: 'ins-empty' },
+          'Record at least two cycles to see a comparison.');
+
+    return React.createElement('div', null,
+      React.createElement('header', { className: 'ins-heading' },
+        React.createElement('div', null,
+          React.createElement('h1', null, 'Your visual insights'),
+          React.createElement('p', { className: 'subtitle' },
+            'Understand your cycle through your personal tracking history.')),
+        React.createElement('div', { className: 'ins-pill' }, 'Cycle overview \u00A0 ▾')),
+
+      React.createElement('section', { className: 'ins-update' },
+        React.createElement('div', { className: 'ins-icon' }, '✨'),
+        React.createElement('div', null,
+          React.createElement('div', { className: 'eyebrow' }, 'Your latest update'),
+          React.createElement('p', null, latestText),
+          React.createElement('p', { className: 'muted' }, nextText))),
+
+      React.createElement('section', { className: 'ins-metrics' },
+        React.createElement('article', { className: 'ins-metric' },
+          React.createElement('div', { className: 'mlabel' }, 'Average cycle'),
+          React.createElement('div', { className: 'mvalue' },
+            avg ? avg.toFixed(1).replace(/\.0$/, '') : '—',
+            avg ? React.createElement('small', null, ' days') : null),
+          React.createElement('div', { className: 'mnote' }, 'Across recorded cycles')),
+        React.createElement('article', { className: 'ins-metric' },
+          React.createElement('div', { className: 'mlabel' }, 'Shortest cycle'),
+          React.createElement('div', { className: 'mvalue' },
+            min || '—',
+            min ? React.createElement('small', null, ' days') : null),
+          React.createElement('div', { className: 'mnote' }, 'In this history')),
+        React.createElement('article', { className: 'ins-metric' },
+          React.createElement('div', { className: 'mlabel' }, 'Longest cycle'),
+          React.createElement('div', { className: 'mvalue' },
+            max || '—',
+            max ? React.createElement('small', null, ' days') : null),
+          React.createElement('div', { className: 'mnote' }, 'In this history'))),
+
+      React.createElement('section', { className: 'ins-panel' },
+        React.createElement('div', { className: 'ins-panelhead' },
+          React.createElement('div', null,
+            React.createElement('h2', null, 'Cycle length trend'),
+            React.createElement('p', { className: 'desc' },
+              'Compare the length of each recorded cycle.')),
+          React.createElement('div', { className: 'ins-legend' },
+            React.createElement('span', { className: 'ins-dot' }),
+            'Cycle length (days) · x-axis = cycle #')),
+        React.createElement('div', { className: 'ins-chart' },
+          React.createElement('div', { className: 'ins-yaxis' },
+            ticks.map(function(t, idx) {
+              return React.createElement('span', { key: idx }, t);
+            })),
+          React.createElement('div', { className: 'ins-plot' },
+            React.createElement('div', { className: 'ins-grid' },
+              ticks.map(function(_, idx) {
+                return React.createElement('span', { key: idx });
+              })),
+            React.createElement('div', { className: 'ins-bars', style: { '--count': Math.max(cycles.length, 1) } },
+              cycles.length === 0
+                ? React.createElement('div', {
+                    className: 'ins-empty',
+                    style: { gridColumn: '1 / -1', textAlign: 'center', padding: '60px 0' }
+                  }, 'No cycles logged yet.')
+                : cycles.map(function(c, idx) {
+                    var n = Number(c.length);
+                    var h = Math.max(5, (n - lo) / range * 100);
+                    return React.createElement('div', { key: idx, className: 'ins-baritem' },
+                      React.createElement('div', { className: 'ins-value' }, n),
+                      React.createElement('div', {
+                        className: 'ins-bar ' + (idx === cycles.length - 1 ? 'latest' : ''),
+                        style: { height: h + '%' },
+                        title: 'Cycle ' + c.label + ': ' + n + ' days'
+                      }),
+                      React.createElement('div', { className: 'ins-xlabel' }, c.label));
+                  })))),
+        React.createElement('div', { className: 'ins-chartnote' }, note)),
+
+      React.createElement('div', { className: 'ins-bottom' },
+        React.createElement('section', { className: 'ins-panel' },
+          React.createElement('h2', null, 'Patterns in your cycle'),
+          React.createElement('p', { className: 'desc' }, 'Observations based on recorded history.'),
+          patternsContent),
+        React.createElement('section', { className: 'ins-panel' },
+          React.createElement('h2', null, 'Cycle-to-cycle comparison'),
+          React.createElement('p', { className: 'desc' }, 'Your two latest recorded cycles.'),
+          comparisonContent)),
+
+      React.createElement('p', { className: 'ins-disclaimer' },
+        ''));
+  }
+
+  function LearnPage() {
+    var viewState = useState('home'); var view = viewState[0], setView = viewState[1];
+    var selectedArticleState = useState(null); var selectedArticle = selectedArticleState[0], setSelectedArticle = selectedArticleState[1];
+    var searchState = useState(''); var search = searchState[0], setSearch = searchState[1];
+    var categoryState = useState('All'); var category = categoryState[0], setCategory = categoryState[1];
+
+    var completedState = useState(function() { try { return JSON.parse(localStorage.getItem('ft_completed_lessons')) || []; } catch(e) { return []; } });
+    var completed = completedState[0], setCompleted = completedState[1];
+    var continueState = useState(function() { try { return JSON.parse(localStorage.getItem('ft_continue_lesson')); } catch(e) { return null; } });
+    var continueLesson = continueState[0], setContinueLesson = continueState[1];
+
+    function markCompleted(id) { if (completed.indexOf(id) === -1) { var newCompleted = completed.concat([id]); setCompleted(newCompleted); localStorage.setItem('ft_completed_lessons', JSON.stringify(newCompleted)); } }
+    function setLastViewed(article) { setContinueLesson(article); localStorage.setItem('ft_continue_lesson', JSON.stringify(article)); }
+    function handleOpenArticle(article) { setSelectedArticle(article); setLastViewed(article); markCompleted(article.id); setView('article'); window.scrollTo(0, 0); }
+    function handleSearch(e) { setSearch(e.target.value); }
+
+    if (view === 'article' && selectedArticle) {
+      var currentIndex = EDUCATION_ARTICLES.findIndex(function(a) { return a.id === selectedArticle.id; });
+      var prevArticle = currentIndex > 0 ? EDUCATION_ARTICLES[currentIndex - 1] : null;
+      var nextArticle = currentIndex < EDUCATION_ARTICLES.length - 1 ? EDUCATION_ARTICLES[currentIndex + 1] : null;
+
+      return React.createElement('div', null,
+        React.createElement('button', { className: 'btn btn-outline', onClick: function() { setView('home'); }, style: { marginBottom: 24 } }, '← Back to Library'),
+        React.createElement('div', { className: 'article-viewer' },
+          React.createElement('div', { className: 'article-meta' },
+            React.createElement('span', { className: 'article-category' }, selectedArticle.category),
+            React.createElement('span', null, '•'),
+            React.createElement('span', null, selectedArticle.time + ' read')
+          ),
+          React.createElement('h2', { className: 'article-title' }, selectedArticle.title),
+          React.createElement('div', { className: 'article-body' }, selectedArticle.content.map(function(p, i) { return React.createElement('p', { key: i }, p); })),
+          React.createElement('div', { className: 'article-section-title' }, 'Do\'s'),
+          React.createElement('ul', { className: 'article-list do' }, selectedArticle.dos.map(function(act, i) { return React.createElement('li', { key: i }, act); })),
+          React.createElement('div', { className: 'article-section-title' }, 'Don\'ts'),
+          React.createElement('ul', { className: 'article-list dont' }, selectedArticle.donts.map(function(act, i) { return React.createElement('li', { key: i }, act); })),
+          React.createElement('div', { className: 'article-warning' },
+            React.createElement('div', { style: { fontWeight: 'bold', marginBottom: 6 } }, '⚠️ When to seek medical help'),
+            selectedArticle.warning
+          ),
+          React.createElement('div', { className: 'article-source' }, 'Source: ', React.createElement('a', { href: selectedArticle.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, selectedArticle.source)),
+          React.createElement('div', { className: 'article-nav' },
+            prevArticle ? React.createElement('button', { className: 'btn btn-outline', onClick: function() { handleOpenArticle(prevArticle); } }, '← Previous') : React.createElement('div'),
+            nextArticle ? React.createElement('button', { className: 'btn', onClick: function() { handleOpenArticle(nextArticle); } }, 'Next →') : React.createElement('div')
+          )
+        )
+      );
+    }
+
+    var filteredArticles = EDUCATION_ARTICLES.filter(function(a) {
+      var matchCat = category === 'All' || a.category === category;
+      var matchSearch = a.title.toLowerCase().indexOf(search.toLowerCase()) !== -1 || a.category.toLowerCase().indexOf(search.toLowerCase()) !== -1 || a.summary.toLowerCase().indexOf(search.toLowerCase()) !== -1;
+      return matchCat && matchSearch;
+    });
+
+    var grouped = {};
+    if (category === 'All' && search === '') { filteredArticles.forEach(function(a) { if (!grouped[a.category]) grouped[a.category] = []; grouped[a.category].push(a); }); }
+    else { grouped['Results'] = filteredArticles; }
+
+    return React.createElement('div', null,
+      React.createElement('div', { className: 'learn-hero' },
+        React.createElement('h2', null, 'Understand your cycle.'),
+        React.createElement('h2', null, 'Take care of yourself.'),
+        React.createElement('p', null, 'Science-backed information, practical care tips, and myths explained without judgment.'),
+        React.createElement('div', { className: 'learn-hero-btns' },
+          React.createElement('button', { className: 'btn', onClick: function() { document.getElementById('learn-library').scrollIntoView({ behavior: 'smooth' }); } }, 'Explore topics →')
+        )
+      ),
+      React.createElement('div', { className: 'learn-quick-links' },
+        React.createElement('div', { className: 'learn-quick-link', onClick: function() { setCategory('Cramp Relief'); document.getElementById('learn-library').scrollIntoView({ behavior: 'smooth' }); } },
+          React.createElement('span', { className: 'learn-quick-icon' }, '🔥'), React.createElement('div', { className: 'learn-quick-title' }, 'Cramps'), React.createElement('div', { className: 'learn-quick-sub' }, 'Relief and stretches')
+        ),
+        React.createElement('div', { className: 'learn-quick-link', onClick: function() { setCategory('Food & Nutrition'); document.getElementById('learn-library').scrollIntoView({ behavior: 'smooth' }); } },
+          React.createElement('span', { className: 'learn-quick-icon' }, '🥗'), React.createElement('div', { className: 'learn-quick-title' }, 'Food'), React.createElement('div', { className: 'learn-quick-sub' }, 'Nutrition and cravings')
+        ),
+        React.createElement('div', { className: 'learn-quick-link', onClick: function() { setCategory('Movement'); document.getElementById('learn-library').scrollIntoView({ behavior: 'smooth' }); } },
+          React.createElement('span', { className: 'learn-quick-icon' }, '🧘‍♀️'), React.createElement('div', { className: 'learn-quick-title' }, 'Movement'), React.createElement('div', { className: 'learn-quick-sub' }, 'Exercises and rest')
+        ),
+        React.createElement('div', { className: 'learn-quick-link', onClick: function() { setCategory('Physical Symptoms'); document.getElementById('learn-library').scrollIntoView({ behavior: 'smooth' }); } },
+          React.createElement('span', { className: 'learn-quick-icon' }, '💧'), React.createElement('div', { className: 'learn-quick-title' }, 'Bloating'), React.createElement('div', { className: 'learn-quick-sub' }, 'Digestion and comfort')
+        )
+      ),
+      continueLesson ? React.createElement('div', { className: 'learn-continue', onClick: function() { handleOpenArticle(continueLesson); } },
+        React.createElement('div', null, React.createElement('div', { className: 'learn-continue-label' }, 'Continue reading'), React.createElement('div', { className: 'learn-continue-title' }, continueLesson.title)),
+        React.createElement('div', { className: 'learn-progress-pill' }, 'Read →')
+      ) : null,
+      React.createElement('div', { id: 'learn-library', style: { marginTop: 40 } },
+        React.createElement('h2', null, 'Self-Care Library'),
+        React.createElement('div', { className: 'learn-controls' },
+          React.createElement('input', { type: 'text', className: 'learn-search-input', placeholder: '🔍 Search topics, symptoms, or categories...', value: search, onChange: handleSearch })
+        ),
+        React.createElement('div', { className: 'learn-filters' },
+          LEARN_CATEGORIES.map(function(cat) { return React.createElement('button', { key: cat, className: 'learn-filter-btn ' + (category === cat ? 'active' : ''), onClick: function() { setCategory(cat); } }, cat); })
+        )
+      ),
+      Object.keys(grouped).length === 0 ? React.createElement('div', { style: { textAlign: 'center', padding: 40, color: 'var(--text-muted)' } }, 'No articles found. Try a different search.') : null,
+      Object.keys(grouped).map(function(groupName) {
+        return React.createElement('div', { key: groupName },
+          React.createElement('h3', { className: 'learn-category-title' }, groupName),
+          React.createElement('div', { className: 'learn-grid' },
+            grouped[groupName].map(function(article) {
+              var isCompleted = completed.indexOf(article.id) !== -1;
+              return React.createElement('div', { key: article.id, className: 'learn-card ' + (isCompleted ? 'completed' : ''), onClick: function() { handleOpenArticle(article); } },
+                React.createElement('div', { className: 'learn-card-tag' }, article.category),
+                React.createElement('div', { className: 'learn-card-title' }, article.title),
+                React.createElement('div', { className: 'learn-card-summary' }, article.summary),
+                React.createElement('div', { className: 'learn-card-footer' },
+                  React.createElement('span', { className: 'learn-card-time' }, '⏱ ' + article.time + ' read'),
+                  React.createElement('span', { style: { fontWeight: 600, color: 'var(--learn-sage)' } }, 'Read →')
+                )
+              );
+            })
+          )
+        );
+      })
+    );
+  }
+
+  function SettingsPage(props) {
+    var dataState = useState(null); var data = dataState[0], setData = dataState[1];
+    var cycleInput = useState(''); var cycleVal = cycleInput[0], setCycleVal = cycleInput[1];
+    var periodInput = useState(''); var periodVal = periodInput[0], setPeriodVal = periodInput[1];
+    var savedState = useState(false); var saved = savedState[0], setSaved = savedState[1];
+    var themeState = useState(document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'); var theme = themeState[0], setTheme = themeState[1];
+    var exportState = useState(false); var exporting = exportState[0], setExporting = exportState[1];
+
+    useEffect(function() { api('/' + props.userId + '/periods').then(function(d) { setData(d); setCycleVal(String(d.cycleLength || 28)); setPeriodVal(String(d.periodLength || 5)); }).catch(function() {}); }, [props.userId]);
+
+    function toggleTheme() { var next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); applyTheme(next); localStorage.setItem('ft_theme', next); }
+    function saveSettings() {
+      var cLen = parseInt(cycleVal) || 28; var pLen = parseInt(periodVal) || 5;
+      if (cLen < 20 || cLen > 45) { alert('Cycle length must be 20-45 days'); return; }
+      if (pLen < 1 || pLen > 15) { alert('Period length must be 1-15 days'); return; }
+      api('/' + props.userId + '/settings', { method: 'PUT', body: JSON.stringify({ cycleLength: cLen, periodLength: pLen }) })
+      .then(function() { setSaved(true); setTimeout(function() { setSaved(false); }, 2000); }).catch(function(e) { alert('Error: ' + e.message); });
+    }
+
+   
+    	  function escapeCSV(val) {
+    		    if (val === null || val === undefined) return '';
+    		    var s = String(val);
+    		    if (s.indexOf(',') >= 0 || s.indexOf('"') >= 0 || s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0) {
+    		      return '"' + s.replace(/"/g, '""') + '"';
+    		    }
+    		    return s;
+    		  }
+
+    		  function rowToCSV(cells) {
+    		    return cells.map(escapeCSV).join(',');
+    		  }
+
+    		  function downloadCSV() {
+    		    setExporting(true);
+    		    Promise.all([
+    		      api('/' + props.userId + '/periods').catch(function() { return null; }),
+    		      api('/' + props.userId + '/emotions').catch(function() { return []; }),
+    		      api('/' + props.userId + '/health-check').catch(function() { return null; }),
+    		      api('/' + props.userId + '/daily-logs').catch(function() { return []; }),
+    		      api('/' + props.userId + '/symptoms').catch(function() { return []; }),
+    		      api('/' + props.userId + '/cravings').catch(function() { return []; })
+    		    ]).then(function(results) {
+    		      var periodData  = results[0] || {};
+    		      var emotionData = results[1] || [];
+    		      var healthData  = results[2] || {};
+    		      var dailyLogs   = results[3] || [];
+    		      var symptomData = results[4] || [];
+    		      var cravingData = results[5] || [];
+
+    		      var lines = [];
+    		      
+    		      // ── 1. Meta ──
+    		      lines.push(rowToCSV(['FlowTrack Data Export']));
+    		      lines.push(rowToCSV(['Generated', new Date().toLocaleString()]));
+    		      lines.push('');
+
+    		      // ── 2. Period Days ──
+    		      lines.push(rowToCSV(['=== PERIOD DAYS ===']));
+    		      lines.push(rowToCSV(['date', 'day_of_week']));
+    		      (periodData.periodDays || []).slice().sort().forEach(function(d) {
+    		        lines.push(rowToCSV([d, parseDate(d).toLocaleDateString('en-US', { weekday: 'long' })]));
+    		      });
+    		      lines.push('');
+
+    		      // ── 3. Averages ──
+    		      lines.push(rowToCSV(['=== AVERAGES ===']));
+    		      lines.push(rowToCSV(['metric', 'value']));
+    		      lines.push(rowToCSV(['Average cycle length (days)', periodData.averageCycleLength || '']));
+    		      lines.push(rowToCSV(['Average period duration (days)', periodData.averagePeriodDuration || '']));
+    		      lines.push(rowToCSV(['Total cycles logged', periodData.cycleCount || 0]));
+    		      lines.push(rowToCSV(['Confidence', (periodData.confidence || 0) + '%']));
+    		      lines.push('');
+
+    		      // ── 4. Predicted Periods ──
+    		      lines.push(rowToCSV(['=== PREDICTED PERIODS ===']));
+    		      lines.push(rowToCSV(['start_date', 'end_date']));
+    		      (periodData.predictions || []).forEach(function(p) {
+    		        if (p && p.start && p.end) lines.push(rowToCSV([p.start, p.end]));
+    		      });
+    		      lines.push('');
+
+    		      // ── 5. Emotions ──
+    		      lines.push(rowToCSV(['=== EMOTIONS ===']));
+    		      lines.push(rowToCSV(['date', 'emotion_id', 'label', 'emoji']));
+    		      emotionData.forEach(function(e) {
+    		        var id = e.emotion || e;
+    		        var info = getEmotion(id);
+    		        lines.push(rowToCSV([e.date, id, info.label, info.emoji]));
+    		      });
+    		      lines.push('');
+
+    		      // ── 6. Daily Logs ──
+    		      lines.push(rowToCSV(['=== DAILY LOGS ===']));
+    		      lines.push(rowToCSV(['date', 'mood', 'energy', 'sleep', 'discharge', 'flow']));
+    		      dailyLogs.forEach(function(l) {
+    		        lines.push(rowToCSV([l.date || '', l.mood || '', l.energy || '', l.sleep || '', l.discharge || '', l.flow || '']));
+    		      });
+    		      lines.push('');
+
+    		      // ── 7. Symptoms ──
+    		      lines.push(rowToCSV(['=== SYMPTOMS ===']));
+    		      lines.push(rowToCSV(['date', 'symptom_name']));
+    		      symptomData.forEach(function(s) {
+    		        lines.push(rowToCSV([s.date || '', s.symptomName || s.name || '']));
+    		      });
+    		      lines.push('');
+
+    		      // ── 8. Cravings ──
+    		      lines.push(rowToCSV(['=== CRAVINGS ===']));
+    		      lines.push(rowToCSV(['id', 'text', 'satisfied', 'created_at']));
+    		      cravingData.forEach(function(c) {
+    		        lines.push(rowToCSV([c.id || '', c.text || '', c.satisfied ? 'yes' : 'no', c.createdAt || '']));
+    		      });
+    		      lines.push('');
+
+    		      // ── 9. Health Check-ins ──
+    		      lines.push(rowToCSV(['=== HEALTH CHECK-INS ===']));
+    		      lines.push(rowToCSV(['date', 'flow', 'pain', 'period_duration', 'cycle_length', 'symptoms']));
+    		      var hLogs = (healthData.logs && healthData.logs.length) ? healthData.logs : (healthData.latestLog ? [healthData.latestLog] : []);
+    		      hLogs.forEach(function(l) {
+    		        lines.push(rowToCSV([l.date || '', l.flow || '', l.pain || '', l.periodDuration || '', l.cycleLength || '', l.symptoms || '']));
+    		      });
+
+    		      // ── 10. Download File ──
+    		      // The \uFEFF is a UTF-8 BOM. It forces Excel to read emojis correctly.
+    		      var csv = '\uFEFF' + lines.join('\r\n'); 
+    		      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); 
+    		      var url = URL.createObjectURL(blob);
+    		      var a = document.createElement('a'); 
+    		      a.href = url; 
+    		      a.download = 'flowtrack_export_' + getToday() + '.csv';
+    		      document.body.appendChild(a); 
+    		      a.click(); 
+    		      document.body.removeChild(a); 
+    		      URL.revokeObjectURL(url);
+    		    })
+    		    .catch(function(e) { alert('Export failed: ' + e.message); })
+    		    .then(function() { setExporting(false); });
+    		  }
+
+    function clearLocalData() { if (!window.confirm('Log out? Your saved data stays on the server.')) return; localStorage.removeItem('ft_userId'); localStorage.removeItem('ft_username'); window.location.reload(); }
+
+    return React.createElement('div', null,
+      React.createElement('h2', null, '⚙️ Settings'), React.createElement('div', { className: 'sub' }, 'Personalise your cycle tracking'),
+      React.createElement('div', { className: 'settings-grid' },
+        React.createElement('div', { style: { background: 'var(--card-bg)', borderRadius: 14, padding: 16 } },
+          React.createElement('div', { style: { fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: 12 } }, '🎯 Cycle parameters'),
+          React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'Cycle length (days)'), React.createElement('input', { type: 'number', min: 20, max: 45, value: cycleVal, onChange: function(e) { setCycleVal(e.target.value); } }), React.createElement('div', { style: { fontSize: 12, color: 'var(--text-light)', marginTop: 4 } }, 'Days from start of one period to start of the next')),
+          React.createElement('div', { className: 'input-group' }, React.createElement('label', null, 'Period length (days)'), React.createElement('input', { type: 'number', min: 1, max: 15, value: periodVal, onChange: function(e) { setPeriodVal(e.target.value); } }), React.createElement('div', { style: { fontSize: 12, color: 'var(--text-light)', marginTop: 4 } }, 'Typical number of bleeding days')),
+          React.createElement('button', { className: 'btn btn-block', onClick: saveSettings, style: { marginTop: 8 } }, saved ? '✅ Saved!' : '💾 Save settings')),
+        React.createElement('div', { style: { background: 'var(--card-bg)', borderRadius: 14, padding: 16 } },
+          React.createElement('div', { style: { fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: 6 } }, '🎨 Appearance'),
+          React.createElement('div', { className: 'settings-row' }, React.createElement('div', null, React.createElement('div', { className: 'label' }, 'Dark mode'), React.createElement('div', { className: 'desc' }, 'Easier on the eyes at night')), React.createElement('label', { className: 'toggle' }, React.createElement('input', { type: 'checkbox', checked: theme === 'dark', onChange: toggleTheme }), React.createElement('span', { className: 'slider' })))),
+        React.createElement('div', { style: { background: 'var(--card-bg)', borderRadius: 14, padding: 16 } },
+          React.createElement('div', { style: { fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: 12 } }, '📁 Your data'),
+          React.createElement('button', { className: 'btn btn-block', onClick: downloadCSV, disabled: exporting, style: { marginBottom: 10 } }, exporting ? 'Preparing...' : '⬇️ Export data as CSV'),
+          React.createElement('div', { style: { fontSize: 12, color: 'var(--text-light)', marginBottom: 14, lineHeight: 1.5 } }, 'Downloads a CSV with your period days, moods, daily logs, symptoms, cravings, health check-ins, and predictions.'),
+          React.createElement('button', { className: 'btn btn-outline btn-block', onClick: clearLocalData }, '🚪 Log out')),
+        React.createElement('div', { style: { background: 'var(--card-bg)', borderRadius: 14, padding: 16 } },
+          React.createElement('div', { style: { fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: 8 } }, 'ℹ️ About FlowTrack'),
+          React.createElement('div', { style: { fontSize: 13, color: 'var(--text)', lineHeight: 1.6 } }, 'FlowTrack helps you notice your cycle\'s rhythm — periods, phases, moods, and how they connect. All predictions are estimates based on your logged data.'))));
+  }
+
+  function App() {
+    var uState = useState(null); var userId = uState[0], setUserId = uState[1];
+    var nState = useState(null); var username = nState[0], setUsername = nState[1];
+    var tState = useState('today'); var tab = tState[0], setTab = tState[1];
+    var obState = useState(false); var onboarded = obState[0], setOnboarded = obState[1];
+    var cState = useState(true); var checking = cState[0], setChecking = cState[1];
+
+    useEffect(function() { var stored = localStorage.getItem('ft_theme') || 'light'; applyTheme(stored); }, []);
+    useEffect(function() {
+      var id = localStorage.getItem('ft_userId'); var name = localStorage.getItem('ft_username');
+      if (!id) { setChecking(false); return; }
+      setUserId(parseInt(id)); setUsername(name || 'user');
+      api('/' + id + '/profile').then(function(p) { setOnboarded(p.onboarded === true); setChecking(false); }).catch(function() {
+        localStorage.removeItem('ft_userId'); localStorage.removeItem('ft_username'); setUserId(null); setUsername(null); setChecking(false);
+      });
+    }, []);
+
+    function handleLogin(id, name, isNew) {
+      setUserId(id); setUsername(name);
+      if (isNew) setOnboarded(false);
+      else api('/' + id + '/profile').then(function(p) { setOnboarded(p.onboarded === true); }).catch(function() { setOnboarded(false); });
+    }
+
+    function logout() {
+      if (!window.confirm('Log out?')) return;
+      localStorage.removeItem('ft_userId'); localStorage.removeItem('ft_username');
+      setUserId(null); setUsername(null); setOnboarded(false); setTab('today');
+    }
+
+    if (checking) return React.createElement('div', { style: { textAlign: 'center', padding: 40 } }, 'Loading...');
+    if (!userId) return React.createElement(LoginPage, { onLogin: handleLogin });
+    if (!onboarded) return React.createElement(Onboarding, { userId: userId, onComplete: function() { setOnboarded(true); } });
+
+    var page;
+    var page;
+    if (tab === 'calendar') page = React.createElement(CalendarPage, { userId: userId });
+    else if (tab === 'emotions') page = React.createElement(EmotionBoard, { userId: userId });
+    else if (tab === 'cravings') page = React.createElement(CravingsPage, { userId: userId });  // 👈 NEW LINE
+    else if (tab === 'health') page = React.createElement(HealthPage, { userId: userId });
+    else if (tab === 'insights') page = React.createElement(InsightsPage, { userId: userId });
+    else if (tab === 'learn') page = React.createElement(LearnPage);
+    else if (tab === 'settings') page = React.createElement(SettingsPage, { userId: userId });
+    else page = React.createElement(TodayPage, { userId: userId });
+    
+    return React.createElement('div', { className: 'app-root' },
+      React.createElement('aside', { className: 'sidebar' },
+        React.createElement('div', { className: 'sidebar-logo' }, React.createElement('h1', null, '🌿 FlowTrack')),
+        React.createElement('nav', { className: 'sidebar-nav' },
+          NAV_ITEMS.map(function(item) {
+            return React.createElement('button', { key: item.id, className: tab === item.id ? 'active' : '', onClick: function() { setTab(item.id); } }, item.label);
+          })),
+        React.createElement('div', { className: 'sidebar-footer' },
+          React.createElement('div', { className: 'user-name' }, username || 'user'),
+          React.createElement('button', { className: 'logout-btn', onClick: logout }, 'Log out'))),
+
+      React.createElement('main', { className: 'main-column' },
+        React.createElement('div', { className: 'mobile-header' },
+          React.createElement('h1', null, '🌿 FlowTrack'),
+          React.createElement('span', { className: 'mobile-user', onClick: logout }, username || 'user')),
+
+        React.createElement('nav', { className: 'mobile-nav' },
+          NAV_ITEMS.map(function(item) {
+            return React.createElement('button', { key: item.id, className: tab === item.id ? 'active' : '', onClick: function() { setTab(item.id); } }, item.label);
+          })),
+
+        page));
+  }
+
+  try {
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));
+  } catch (e) {
+    document.getElementById('root').innerHTML = '<div class="error-box"><b>RENDER ERROR:</b><br>' + e.message + '<br><pre>' + e.stack + '</pre></div>';
+  }
+}
+</script>
+</body>
+</html>
