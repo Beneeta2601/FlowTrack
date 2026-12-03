@@ -13,8 +13,8 @@ FlowTrack is a menstrual health awareness application that helps users track the
 
 ## 🛠️ Technologies Used
 - **Frontend:** HTML, CSS, JavaScript
-- **Backend:** Python/Java
-- **Database:** SQL/MySQL
+- **Backend:** Java
+- **Database:** MySQL
 
 
 ## 👩‍💻 Project Team
